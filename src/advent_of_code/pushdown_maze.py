@@ -62,7 +62,7 @@ class PushdownMaze:
             bisect_left(
                 range(max_n_blocks),
                 True,  # noqa: FBT003
-                key=lambda n_blocks: self.path_blocked(n_blocks),
+                key=self.path_blocked,
             )
             - 1
         ].as_tuple()

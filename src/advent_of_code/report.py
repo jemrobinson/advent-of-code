@@ -15,7 +15,7 @@ class Report(_IntSeries):
         super().__init__(*args, **kwargs)
         self.threshold: int = 3
 
-    def __new__(cls, *args: Any, **kwargs: Any) -> Self:
+    def __new__(cls, *args: Any, **kwargs: Any) -> Self:  # noqa: ARG004
         return object.__new__(cls)
 
     def is_safe(self) -> bool:

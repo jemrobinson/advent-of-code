@@ -54,7 +54,7 @@ class MemoryLexer:
         self.lexer = lex.lex(module=self, **kwargs)
 
     # Regular expression rules for more complicated tokens
-    def t_NUMBER(self, t: Token) -> Token:
+    def t_NUMBER(self, t: Token) -> Token:  # noqa: N802
         r"""\d+"""  # noqa: D400, D415
         t.value = int(t.value)
         return t
