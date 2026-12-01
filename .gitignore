@@ -163,10 +163,8 @@ cython_debug/
 
 
 # Data
-data/2024/*
-!data/2024/*test*
-data/2025/*
-!data/2025/*test*
+data/*/*
+!data/*/*test*
 
 # MacOS
 **/.DS_Store

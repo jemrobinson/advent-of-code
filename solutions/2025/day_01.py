@@ -4,13 +4,13 @@ from advent_of_code.rotating_dial import RotatingDial
 
 
 @timed_solution(year=2025, day=1, part=1)
-def part_one() -> None:
+def part_one() -> int:
     dial = RotatingDial("2025/day-1.txt")
     return dial.count_zeros()
 
 
 @timed_solution(year=2025, day=1, part=2)
-def part_two() -> None:
+def part_two() -> int:
     dial = RotatingDial("2025/day-1.txt")
     return dial.count_all_zeros()
 
