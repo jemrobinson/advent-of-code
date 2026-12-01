@@ -45,6 +45,6 @@ def load_antenna_sets(filename: str) -> list[AntennaSet]:
     for identifier in np.unique(array):
         if identifier == ".":
             continue
-        locations = [GridLocation(loc) for loc in np.argwhere(array == identifier)]
+        locations = [GridLocation((loc[0], loc[1])) for loc in np.argwhere(array == identifier)]
         output.append(AntennaSet(identifier, locations, shape))
     return output
