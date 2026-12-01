@@ -10,7 +10,7 @@ def part_one() -> int:
 
 
 @timed_solution(year=2024, day=2, part=2)
-def part_two() -> None:
+def part_two() -> int:
     reports = load_reports_with_dampener("2024/day-2.csv")
     return sum([report.is_safe() for report in reports])
 
