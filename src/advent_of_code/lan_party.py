@@ -18,13 +18,14 @@ class LanParty:
         return ",".join(sorted([node.value for node in largest_cluster]))
 
     def find_triples(self) -> set[tuple[Node, Node, Node]]:
-        triples = set()
+        triples: set[tuple[Node, Node, Node]] = set()
         for node_i in self.graph.nodes:
             for node_j in self.graph.neighbours(node_i):
                 for node_k in self.graph.neighbours(node_j):
                     if node_i in self.graph.neighbours(node_k):
-                        triples.add(tuple(sorted([node_i, node_j, node_k])))
-        return triples  # type: ignore[return-value]
+                        first, second, third = sorted([node_i, node_j, node_k])
+                        triples.add((first, second, third))
+        return triples
 
     def count_triples_with_ts(self) -> int:
         return sum(
