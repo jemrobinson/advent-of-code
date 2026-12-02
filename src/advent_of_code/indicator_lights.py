@@ -35,7 +35,10 @@ class IndicatorLightMachine:
             method="highs",
             integrality=1,
         )
-        return round(result.fun)  # type: ignore[arg-type]
+        if (value := result.fun) is None:
+            msg = "No solution found for joltages."
+            raise RuntimeError(msg)
+        return round(value)
 
     def fewest_presses_lights(self) -> int:
         queue: deque[tuple[frozenset[int], int]] = deque()

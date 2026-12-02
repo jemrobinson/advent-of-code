@@ -1,18 +1,25 @@
-from collections.abc import Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any, Self, override
 
 import pandas as pd
 
 from advent_of_code.data_loaders import load_file_as_lines
 
+if TYPE_CHECKING:
+    _IntSeries = pd.Series[int]
+else:
+    _IntSeries = pd.Series
 
-class Report(pd.Series):
+
+class Report(_IntSeries):
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self.threshold: int = 3
 
+    def __new__(cls, *args: Any, **kwargs: Any) -> Self:  # noqa: ARG004
+        return object.__new__(cls)
+
     def is_safe(self) -> bool:
-        diffs: pd.Series[int] = self.diff()[1:]  # type: ignore[assignment]
+        diffs = self.diff()[1:]
         all_inc = diffs[diffs > 0].shape == diffs.shape
         all_dec = diffs[diffs < 0].shape == diffs.shape
         if not (all_inc or all_dec):
@@ -22,7 +29,8 @@ class Report(pd.Series):
         return True
 
 
-class ReportWithDampener(pd.Series):
+class ReportWithDampener(Report):
+    @override
     def is_safe(self) -> bool:
         for idx in range(self.size):
             subseries = self.drop(idx)
@@ -31,14 +39,14 @@ class ReportWithDampener(pd.Series):
         return False
 
 
-def load_reports(filename: str) -> Sequence[Report]:
+def load_reports(filename: str) -> list[Report]:
     return [
         Report([int(x.strip()) for x in line.split(" ")])
         for line in load_file_as_lines(filename)
     ]
 
 
-def load_reports_with_dampener(filename: str) -> Sequence[ReportWithDampener]:
+def load_reports_with_dampener(filename: str) -> list[ReportWithDampener]:
     return [
         ReportWithDampener([int(x.strip()) for x in line.split(" ")])
         for line in load_file_as_lines(filename)

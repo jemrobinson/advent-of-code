@@ -10,7 +10,7 @@ def part_one() -> int:
 
 
 @timed_solution(year=2025, day=10, part=2)
-def part_two() -> None:
+def part_two() -> int:
     indicators = IndicatorLights("2025/day-10.txt")
     return indicators.fewest_presses_joltages()
 

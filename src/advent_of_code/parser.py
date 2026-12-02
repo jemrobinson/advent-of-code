@@ -1,7 +1,7 @@
 import logging
 import re
 from collections.abc import Generator, Sequence
-from typing import Any, ClassVar
+from typing import Any, ClassVar, Protocol
 
 from ply import lex, yacc
 
@@ -12,6 +12,14 @@ def parse_memory_string(data: str) -> Sequence[tuple[int, int]]:
     matches: list[str] = re.findall(r"mul\(\d+,\d+\)", data)
     values = [[as_int(num) for num in match.split(",")] for match in matches]
     return [(value[0], value[1]) for value in values]
+
+
+class Token(Protocol):
+    type: str
+    value: Any
+    lineno: int
+    lexpos: int
+    lexer: lex.Lexer
 
 
 class MemoryLexer:
@@ -46,19 +54,19 @@ class MemoryLexer:
         self.lexer = lex.lex(module=self, **kwargs)
 
     # Regular expression rules for more complicated tokens
-    def t_NUMBER(self, t: lex.LexToken) -> lex.LexToken:  # noqa: N802
+    def t_NUMBER(self, t: Token) -> Token:  # noqa: N802
         r"""\d+"""  # noqa: D400, D415
         t.value = int(t.value)
         return t
 
     # Error handling rule
-    def t_error(self, t: lex.LexToken) -> lex.LexToken:
+    def t_error(self, t: Token) -> Token:
         t.value = t.value[0]
         t.type = "INVALID"
         t.lexer.skip(1)
         return t
 
-    def tokenise(self, data: str) -> Generator[lex.LexToken, None, None]:
+    def tokenise(self, data: str) -> Generator[Token, None, None]:
         self.lexer.input(data)
         while True:
             tok = self.lexer.token()

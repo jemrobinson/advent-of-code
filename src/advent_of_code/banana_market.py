@@ -10,16 +10,13 @@ class Buyer:
     def __init__(self, initial_secret: int, n_secrets: int) -> None:
         self.secrets = Buyer.generate_secrets(initial_secret, n_secrets)
         self.prices = [secret % 10 for secret in self.secrets]
-        self.price_diffs: list[int] = [None] + [
-            p[1] - p[0] for p in pairwise(self.prices)
-        ]  # type: ignore[assignment]
-        self.diff_sequences: list[PriceSequence] = (
-            [None, None, None, None]
-            + [  # type: ignore[assignment]
-                tuple(self.price_diffs[idx : idx + 4])  # type: ignore[misc]
-                for idx in range(1, len(self.price_diffs) - 3)
-            ]
-        )
+        diffs = [p[1] - p[0] for p in pairwise(self.prices)]
+        # Pad with None so that index i lines up with self.prices[i]
+        self.price_diffs: list[int | None] = [None, *diffs]
+        self.diff_sequences: list[PriceSequence | None] = [None] * 4 + [
+            (diffs[idx], diffs[idx + 1], diffs[idx + 2], diffs[idx + 3])
+            for idx in range(len(diffs) - 3)
+        ]
 
     @staticmethod
     def generate_secrets(initial_secret: int, n_to_generate: int) -> list[int]:
@@ -54,7 +51,7 @@ class BananaMarket:
             for sequence in set(buyer.diff_sequences):
                 if sequence is not None:
                     sequences[sequence] += buyer.price_at_sequence(sequence)
-        return max(sequences, key=sequences.get)  # type: ignore[arg-type]
+        return max(sequences, key=sequences.__getitem__)
 
     def most_bananas(self) -> int:
         return self.price_at_sequence(self.best_sequence())

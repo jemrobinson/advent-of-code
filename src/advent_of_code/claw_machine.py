@@ -58,7 +58,7 @@ class ClawMachine:
                     )
         if not solutions:
             return None
-        return sorted(solutions, key=lambda t: t[2])[0]
+        return min(solutions, key=lambda t: t[2])
 
     def cost(self, n_presses_a: int, n_presses_b: int) -> int:
         return n_presses_a * self.cost_a + n_presses_b * self.cost_b

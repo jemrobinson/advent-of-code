@@ -49,7 +49,7 @@ class Graph:
         """Implement the A* algorithm."""
         # Initialise the queue of nodes to visit
         # Priority is distance-from-start + estimated-distance-to-target
-        queue = [(0, start)]
+        queue = [(0.0, start)]
         heapq.heapify(queue)
 
         came_from: dict[Node, Node] = {start: start}
@@ -65,7 +65,7 @@ class Graph:
                 if node not in distances or candidate_distance < distances[node]:
                     distances[node] = candidate_distance
                     priority = candidate_distance + target.heuristic(node)
-                    heapq.heappush(queue, (priority, node))  # type: ignore[misc]
+                    heapq.heappush(queue, (priority, node))
                     came_from[node] = current
 
         # Reconstruct the path
@@ -142,7 +142,7 @@ class Graph:
         distances[start] = 0
 
         # Initialise the queue of nodes to visit
-        queue = [(0, start)]
+        queue = [(0.0, start)]
         heapq.heapify(queue)
 
         # Initialise the set of visited nodes
@@ -162,7 +162,7 @@ class Graph:
                 # - add this to the queue
                 if candidate_distance < distances[node]:
                     distances[node] = candidate_distance
-                    heapq.heappush(queue, (candidate_distance, node))  # type: ignore[misc]
+                    heapq.heappush(queue, (candidate_distance, node))
 
         # Return the distances to each node
         return distances
