@@ -9,11 +9,11 @@ class ForestGrid:
         self.array = StrMatrix(load_file_as_array(filename))
         self.trees = set(self.array.find("#"))
 
-    def count_squares(self) -> int:
+    def count_squares(self, aligned=True) -> int:
         count = 0
         for tree_a, tree_b in permutations(self.trees, 2):
             v_a_to_b = tree_b - tree_a
-            if v_a_to_b.pos_0 != 0 and v_a_to_b.pos_1 != 0:
+            if aligned and v_a_to_b.pos_0 != 0 and v_a_to_b.pos_1 != 0:
                 continue
             v_perp = GridLocation((-v_a_to_b.pos_1, v_a_to_b.pos_0))
             tree_c = tree_a + v_perp
