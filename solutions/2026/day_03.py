@@ -14,7 +14,7 @@ def part_two() -> int:
     forest = ForestGrid("2026/day-3.txt")
     return forest.count_squares(aligned=False)
 
+
 if __name__ == "__main__":
     part_one()
     part_two()
-
