@@ -6,12 +6,13 @@ from advent_of_code.barcode_printer import BarcodePrinter
 @timed_solution(year=2026, day=4, part=1)
 def part_one() -> int:
     printer = BarcodePrinter("2026/day-4.txt")
-    return printer.number_of_instructions()
+    return printer.number_of_instructions(ignore_newlines=False)
 
 
 @timed_solution(year=2026, day=4, part=2)
 def part_two() -> int:
-    return 0
+    printer = BarcodePrinter("2026/day-4.txt")
+    return printer.number_of_instructions(ignore_newlines=True)
 
 
 if __name__ == "__main__":
