@@ -7,4 +7,5 @@ def test_part_one() -> None:
 
 
 def test_part_two() -> None:
-    pass
+    microwave = FancyMicrowave("2026/day-5.test.txt")
+    assert microwave.reachable_sum(n_button_presses=None) == 35332647
