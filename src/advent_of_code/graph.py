@@ -26,10 +26,14 @@ class Node:
         return hash(self.key())
 
     def __lt__(self, other: object) -> bool:
-        """Less than operator for sorting."""
+        """Define less than operator for sorting."""
         if not isinstance(other, Node):
             raise NotImplementedError
         return bool(self.value < other.value)
+
+    def __str__(self) -> str:
+        """Define string representation of the node."""
+        return f"Node({self.value})"
 
 
 class Graph:
@@ -39,6 +43,10 @@ class Graph:
     @property
     def nodes(self) -> Iterable[Node]:
         return self.graph.keys()
+
+    @property
+    def size(self) -> int:
+        return sum(1 for _ in self.graph)
 
     def add_edge(self, source: Node, target: Node, distance: float) -> None:
         if source not in self.graph:
