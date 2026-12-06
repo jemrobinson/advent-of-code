@@ -13,6 +13,7 @@ class ControlTower:
                 self.graph.add_edge(Node(int(second)), Node(int(first)), 1)
         self.distance_cache: dict[tuple[Node, Node], int] = {}
         self.known_positions: dict[Node, tuple[int, int]] = {}
+        self.nodes_by_value = {int(node.value): node for node in self.graph.nodes}
 
     def distance(self, node_1: Node, node_2: Node) -> int:
         if (node_1, node_2) not in self.distance_cache:
@@ -28,13 +29,8 @@ class ControlTower:
         node_2: tuple[int, int],
         node_3: tuple[int, int],
     ) -> tuple[int, int]:
-        n_target = next(node for node in self.graph.nodes if node.value == node_id)
-        n_1, n_2, n_3 = (
-            node
-            for value in (1, 2, 3)
-            for node in self.graph.nodes
-            if node.value == value
-        )
+        n_target = self.nodes_by_value[node_id]
+        n_1, n_2, n_3 = [self.nodes_by_value[value] for value in range(1, 4)]
         self.known_positions[n_1] = node_1
         self.known_positions[n_2] = node_2
         self.known_positions[n_3] = node_3
