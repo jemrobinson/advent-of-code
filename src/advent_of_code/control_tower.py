@@ -38,11 +38,8 @@ class ControlTower:
         self.known_positions[n_1] = node_1
         self.known_positions[n_2] = node_2
         self.known_positions[n_3] = node_3
-        max_grid_size = int(
-            round(self.graph.size**0.5) + max(*node_1, *node_2, *node_3)
-        )
         while True:
-            self.update_positions(max_grid_size)
+            self.update_positions()
             if n_target in self.known_positions:
                 return self.known_positions[n_target]
 
@@ -51,22 +48,28 @@ class ControlTower:
             self.graph.nodes, key=lambda node: max(self.graph.dijkstra(node).values())
         ).value
 
-    def update_positions(self, max_grid_size: int) -> None:
-        for node in self.graph.nodes:
-            if node in self.known_positions:
-                continue
-            # Find all positions that match known distances to all known nodes
-            matches = [
-                (pos_0, pos_1)
-                for pos_0 in range(max_grid_size + 1)
-                for pos_1 in range(max_grid_size + 1)
-                if all(
-                    abs(pos_0 - self.known_positions[other_node][0])
-                    + abs(pos_1 - self.known_positions[other_node][1])
-                    == self.distance(node, other_node)
-                    for other_node in self.known_positions
-                )
-            ]
-            # If there's exactly one match, then the position is now known
-            if len(matches) == 1:
-                self.known_positions[node] = matches[0]
+    def update_positions(self) -> None:
+        for known in list(self.known_positions.keys()):
+            for node in self.graph.neighbours(known):
+                if node not in self.known_positions:
+                    known_pos = self.known_positions[known]
+                    candidates = (
+                        (known_pos[0], known_pos[1] - 1),
+                        (known_pos[0], known_pos[1] + 1),
+                        (known_pos[0] - 1, known_pos[1]),
+                        (known_pos[0] + 1, known_pos[1]),
+                    )
+                    # Find all positions that match the known distance to the known node
+                    matches = [
+                        candidate
+                        for candidate in candidates
+                        if all(
+                            abs(candidate[0] - self.known_positions[other_node][0])
+                            + abs(candidate[1] - self.known_positions[other_node][1])
+                            == self.distance(node, other_node)
+                            for other_node in self.known_positions
+                        )
+                    ]
+                    # If there's exactly one match, then the position is now known
+                    if len(matches) == 1:
+                        self.known_positions[node] = matches[0]
