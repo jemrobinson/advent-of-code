@@ -9,7 +9,7 @@ def part_one() -> tuple[int, int]:
     return locations.coordinates("SHOVEL", method="naive")
 
 
-@timed_solution(year=2026, day=7, part=1)
+@timed_solution(year=2026, day=7, part=2)
 def part_two() -> tuple[int, int]:
     locations = LocationInstructions("2026/day-7.txt")
     return locations.coordinates("X", method="linalg")
