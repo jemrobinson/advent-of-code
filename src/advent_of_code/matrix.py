@@ -10,6 +10,9 @@ class Matrix:
     def __init__(self, array: np.ndarray) -> None:
         self.array = array
 
+    def bounds(self) -> tuple[int, int]:
+        return (int(self.array.shape[0] - 1), int(self.array.shape[1] - 1))
+
     def contains(self, location: GridLocation) -> bool:
         valid_0 = bool(0 <= location.pos_0 < self.array.shape[0])
         valid_1 = bool(0 <= location.pos_1 < self.array.shape[1])
@@ -24,9 +27,6 @@ class Matrix:
     def locations(self) -> Generator[GridLocation, None, None]:
         for location in np.ndindex(self.array.shape):
             yield GridLocation(location)
-
-    def bounds(self) -> tuple[int, int]:
-        return (int(self.array.shape[0] - 1), int(self.array.shape[1] - 1))
 
     def __str__(self) -> str:
         """Define string representation of the matrix."""
