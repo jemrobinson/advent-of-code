@@ -164,6 +164,13 @@ class GridVectorWest(GridVector):
         return GridVectorSouth()
 
 
+arrow_vectors = {
+    "^": GridVectorNorth(),
+    ">": GridVectorEast(),
+    "v": GridVectorSouth(),
+    "<": GridVectorWest(),
+}
+
 grid_vectors = {
     "north": GridVectorNorth(),
     "east": GridVectorEast(),
