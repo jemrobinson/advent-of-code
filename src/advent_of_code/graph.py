@@ -53,6 +53,12 @@ class Graph:
             self.graph[source] = {}
         self.graph[source][target] = distance
 
+    def add_edge_bidirectional(
+        self, source: Node, target: Node, distance: float
+    ) -> None:
+        self.add_edge(source, target, distance)
+        self.add_edge(target, source, distance)
+
     def a_star(self, start: Node, target: Node) -> tuple[list[Node], float]:
         """Implement the A* algorithm."""
         # Initialise the queue of nodes to visit

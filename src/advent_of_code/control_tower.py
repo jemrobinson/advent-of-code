@@ -8,9 +8,9 @@ class ControlTower:
         for line in load_file_as_lines(filename):
             first, others = line.strip().split("-")
             for second in others.split(","):
-                # Double up node-edges as the graph is directed
-                self.graph.add_edge(Node(int(first)), Node(int(second)), 1)
-                self.graph.add_edge(Node(int(second)), Node(int(first)), 1)
+                self.graph.add_edge_bidirectional(
+                    Node(int(first)), Node(int(second)), 1
+                )
         self.distance_cache: dict[tuple[Node, Node], int] = {}
         self.known_positions: dict[Node, tuple[int, int]] = {}
         self.nodes_by_value = {int(node.value): node for node in self.graph.nodes}
