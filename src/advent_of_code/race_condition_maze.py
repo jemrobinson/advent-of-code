@@ -28,10 +28,8 @@ class RaceConditionNode(Node):
 
     def neighbours(self) -> list["RaceConditionNode"]:
         return [
-            RaceConditionNode(self.location.north()),
-            RaceConditionNode(self.location.east()),
-            RaceConditionNode(self.location.south()),
-            RaceConditionNode(self.location.west()),
+            RaceConditionNode(neighbour)
+            for neighbour in self.location.neighbours_cardinal()
         ]
 
 

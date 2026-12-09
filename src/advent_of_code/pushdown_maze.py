@@ -25,10 +25,7 @@ class PushdownNode(Node):
 
     def neighbours(self) -> list["PushdownNode"]:
         return [
-            PushdownNode(self.location.north()),
-            PushdownNode(self.location.east()),
-            PushdownNode(self.location.south()),
-            PushdownNode(self.location.west()),
+            PushdownNode(neighbour) for neighbour in self.location.neighbours_cardinal()
         ]
 
 
