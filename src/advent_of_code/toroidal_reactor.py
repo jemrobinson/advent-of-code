@@ -9,7 +9,7 @@ class DeviceNode(Node):
 
 class ToroidalReactor:
     def __init__(self, filename: str) -> None:
-        self.graph = Graph()
+        self.graph = Graph[DeviceNode]()
         self.nodes: dict[str, DeviceNode] = {}
         for line in load_file_as_lines(filename):
             source = line.split(": ")[0]

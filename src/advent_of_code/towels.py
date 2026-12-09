@@ -8,7 +8,7 @@ class Towels:
         self.patterns = [
             p.strip() for p in load_file_as_string(patterns_file).split(",")
         ]
-        self.designs = [d.strip() for d in load_file_as_lines(designs_file)]
+        self.designs = load_file_as_lines(designs_file)
 
     def count_combinations(self) -> int:
         return sum(self.combinations(design) for design in self.designs)

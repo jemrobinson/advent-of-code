@@ -42,15 +42,17 @@ class Buyer:
 class BananaMarket:
     def __init__(self, filename: str, n_secrets: int = 2000) -> None:
         self.buyers = [
-            Buyer(int(line.strip()), n_secrets) for line in load_file_as_lines(filename)
+            Buyer(int(line), n_secrets) for line in load_file_as_lines(filename)
         ]
 
     def best_sequence(self) -> PriceSequence:
         sequences: dict[PriceSequence, int] = defaultdict(int)
         for buyer in self.buyers:
-            for sequence in set(buyer.diff_sequences):
-                if sequence is not None:
-                    sequences[sequence] += buyer.price_at_sequence(sequence)
+            seen = set()
+            for price, sequence in zip(buyer.prices, buyer.diff_sequences, strict=True):
+                if sequence is not None and sequence not in seen:
+                    seen.add(sequence)
+                    sequences[sequence] += price
         return max(sequences, key=sequences.__getitem__)
 
     def most_bananas(self) -> int:

@@ -1,32 +1,24 @@
 from collections.abc import Generator
-from typing import Any
+from typing import cast
 
 import numpy as np
 
 from advent_of_code.grid_location import GridLocation
 
 
-class Matrix:
+class Matrix[T: (int, str)]:
+    """2D grid of values backed by a numpy array."""
+
     def __init__(self, array: np.ndarray) -> None:
         self.array = array
 
-    def bounds(self) -> tuple[int, int]:
-        return (int(self.array.shape[0] - 1), int(self.array.shape[1] - 1))
+    @property
+    def shape(self) -> tuple[int, int]:
+        return self.array.shape
 
-    def contains(self, location: GridLocation) -> bool:
-        valid_0 = bool(0 <= location.pos_0 < self.array.shape[0])
-        valid_1 = bool(0 <= location.pos_1 < self.array.shape[1])
-        return valid_0 and valid_1
-
-    def find(self, value: Any) -> list[GridLocation]:  # noqa: ANN401
-        return [
-            GridLocation(loc)
-            for loc in zip(*np.where(self.array == value), strict=False)
-        ]
-
-    def locations(self) -> Generator[GridLocation, None, None]:
-        for location in np.ndindex(self.array.shape):
-            yield GridLocation(location)
+    @property
+    def size(self) -> int:
+        return self.array.size
 
     def __str__(self) -> str:
         """Define string representation of the matrix."""
@@ -38,18 +30,36 @@ class Matrix:
             output += line + "\n"
         return output
 
+    def bounds(self) -> tuple[int, int]:
+        return (int(self.array.shape[0] - 1), int(self.array.shape[1] - 1))
 
-class IntMatrix(Matrix):
-    def get(self, location: GridLocation) -> int:
-        return int(self.array[location.as_tuple()])
+    def contains(self, location: GridLocation) -> bool:
+        valid_0 = bool(0 <= location.pos_0 < self.array.shape[0])
+        valid_1 = bool(0 <= location.pos_1 < self.array.shape[1])
+        return valid_0 and valid_1
 
-    def set(self, location: GridLocation, value: int) -> None:
-        self.array[location.as_tuple()] = value
+    def find(self, value: T) -> list[GridLocation]:
+        return [
+            GridLocation(loc)
+            for loc in zip(*np.where(self.array == value), strict=False)
+        ]
 
+    def get(self, location: GridLocation) -> T:
+        return cast("T", self.array[location.as_tuple()].item())
 
-class StrMatrix(Matrix):
-    def get(self, location: GridLocation) -> str:
-        return str(self.array[location.as_tuple()])
+    def locations(self) -> Generator[GridLocation, None, None]:
+        for location in np.ndindex(self.array.shape):
+            yield GridLocation(location)
 
-    def set(self, location: GridLocation, value: str) -> None:
+    def neighbours(
+        self, location: GridLocation, *, cardinal_only: bool
+    ) -> list[GridLocation]:
+        """Return the neighbours of location that are inside the matrix."""
+        return [
+            neighbour
+            for neighbour in location.neighbours(cardinal_only=cardinal_only)
+            if self.contains(neighbour)
+        ]
+
+    def set(self, location: GridLocation, value: T) -> None:
         self.array[location.as_tuple()] = value

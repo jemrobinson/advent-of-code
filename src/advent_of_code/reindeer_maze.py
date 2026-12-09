@@ -1,5 +1,3 @@
-from typing import cast
-
 from advent_of_code.data_loaders import load_file_as_array
 from advent_of_code.graph import Graph, Node
 from advent_of_code.grid_location import (
@@ -7,7 +5,7 @@ from advent_of_code.grid_location import (
     GridVector,
     grid_vectors,
 )
-from advent_of_code.matrix import StrMatrix
+from advent_of_code.matrix import Matrix
 
 
 class MazeNode(Node):
@@ -55,7 +53,7 @@ class MazeNode(Node):
 
 class ReindeerMaze:
     def __init__(self, filename: str) -> None:
-        self.array = StrMatrix(load_file_as_array(filename))
+        self.array = Matrix[str](load_file_as_array(filename))
         self.directions = grid_vectors.values()
         self.start = self.array.find("S")[0]
         self.start_node = MazeNode(self.start, grid_vectors["east"])
@@ -76,7 +74,7 @@ class ReindeerMaze:
         # Get shortest distance from any end-state node
         # N.B. because distances_from_any_end_state_node started at the end location,
         # we have to reverse the direction
-        nodes = [cast("MazeNode", node) for node in self.graph.nodes]
+        nodes = list(self.graph.nodes)
         distances_from_end = {
             node.reverse(): min(
                 end_dict[node] for end_dict in distances_from_any_end_state_node
@@ -94,21 +92,20 @@ class ReindeerMaze:
         # Count locations belonging to these nodes
         return len({node.location for node in nodes_on_a_shortest_path})
 
-    def build_graph(self) -> Graph:
-        graph = Graph()
+    def build_graph(self) -> Graph[MazeNode]:
+        graph = Graph[MazeNode]()
         for location in self.array.locations():
             for direction in self.directions:
                 node = MazeNode(location, direction)
                 for cost, neighbour in node.neighbours():
-                    try:
-                        neighbour_type = self.array.get(neighbour.location)
-                    except IndexError:
-                        neighbour_type = "#"
-                    if neighbour_type != "#":
+                    if (
+                        self.array.contains(neighbour.location)
+                        and self.array.get(neighbour.location) != "#"
+                    ):
                         graph.add_edge(node, neighbour, cost)
         return graph
 
-    def min_distance_to_end(self, distances: dict[Node, float]) -> int:
+    def min_distance_to_end(self, distances: dict[MazeNode, float]) -> int:
         return int(min(distances[end_node] for end_node in self.end_nodes))
 
     def shortest_path(self) -> int:

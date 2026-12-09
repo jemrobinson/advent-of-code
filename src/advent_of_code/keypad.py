@@ -4,7 +4,7 @@ from itertools import pairwise, product
 
 from advent_of_code.data_loaders import load_file_as_lines
 from advent_of_code.graph import Node
-from advent_of_code.grid_location import GridLocation
+from advent_of_code.grid_location import GridLocation, arrow_vectors
 
 
 class ButtonNode(Node):
@@ -49,14 +49,7 @@ class Keypad:
             for move in possible_moves:
                 current_pos, valid = button_pos, True
                 for char in move:
-                    if char == "^":
-                        current_pos = current_pos.north()
-                    elif char == ">":
-                        current_pos = current_pos.east()
-                    elif char == "v":
-                        current_pos = current_pos.south()
-                    elif char == "<":
-                        current_pos = current_pos.west()
+                    current_pos += arrow_vectors[char]
                     if current_pos not in buttons:
                         valid = False
                 if valid:
@@ -84,7 +77,7 @@ class NumericKeypad(Keypad):
 
 class KeypadSolver:
     def __init__(self, filename: str, num_directional: int) -> None:
-        self.codes = [line.strip() for line in load_file_as_lines(filename)]
+        self.codes = load_file_as_lines(filename)
         self.keypads: list[Keypad] = [NumericKeypad()]
         for _ in range(num_directional):
             self.keypads.append(DirectionalKeypad())

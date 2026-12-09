@@ -41,13 +41,12 @@ class ReportWithDampener(Report):
 
 def load_reports(filename: str) -> list[Report]:
     return [
-        Report([int(x.strip()) for x in line.split(" ")])
-        for line in load_file_as_lines(filename)
+        Report([int(x) for x in line.split()]) for line in load_file_as_lines(filename)
     ]
 
 
 def load_reports_with_dampener(filename: str) -> list[ReportWithDampener]:
     return [
-        ReportWithDampener([int(x.strip()) for x in line.split(" ")])
+        ReportWithDampener([int(x) for x in line.split()])
         for line in load_file_as_lines(filename)
     ]

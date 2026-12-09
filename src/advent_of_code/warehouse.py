@@ -7,31 +7,19 @@ from advent_of_code.data_loaders import (
     load_file_as_lines,
     load_file_as_string,
 )
-from advent_of_code.grid_location import GridLocation
-from advent_of_code.matrix import StrMatrix
+from advent_of_code.grid_location import GridLocation, arrow_vectors
+from advent_of_code.matrix import Matrix
 
 
 class Warehouse:
     def __init__(self, moves_file: str, warehouse_file: str) -> None:
-        self.matrix = StrMatrix(load_file_as_array(warehouse_file))
+        self.matrix = Matrix[str](load_file_as_array(warehouse_file))
         self.robot_moves = load_file_as_string(moves_file)
         self.robot_position = self.matrix.find("@")[0]
 
-    @staticmethod
-    def move(position: GridLocation, direction: str) -> GridLocation:
-        if direction == "^":
-            return position.north()
-        if direction == ">":
-            return position.east()
-        if direction == "v":
-            return position.south()
-        if direction == "<":
-            return position.west()
-        raise ValueError
-
     def apply_moves(self) -> None:
         for move in self.robot_moves:
-            next_robot_pos = self.move(self.robot_position, move)
+            next_robot_pos = self.robot_position + arrow_vectors[move]
             match self.matrix.get(next_robot_pos):
                 # Wall
                 case "#":
@@ -43,7 +31,7 @@ class Warehouse:
                     self.robot_position = next_robot_pos
                 # Box
                 case "O":
-                    next_check_pos = self.move(next_robot_pos, move)
+                    next_check_pos = next_robot_pos + arrow_vectors[move]
                     moveable = False
                     while True:
                         match self.matrix.get(next_check_pos):
@@ -52,7 +40,7 @@ class Warehouse:
                                 break
                             # Box
                             case "O":
-                                next_check_pos = self.move(next_check_pos, move)
+                                next_check_pos = next_check_pos + arrow_vectors[move]
                             # Empty space
                             case ".":
                                 moveable = True
@@ -82,7 +70,7 @@ class LargeBox:
             self.rhs = rhs
             self.lhs = rhs.west()
 
-    def is_moveable(self, direction: str, grid: StrMatrix) -> bool:  # noqa: PLR0911
+    def is_moveable(self, direction: str, grid: Matrix[str]) -> bool:  # noqa: PLR0911
         if direction == "^":
             # LHS
             lhs_north = self.lhs.north()
@@ -158,7 +146,7 @@ class LargeBox:
         # Default case should be unreachable
         return False
 
-    def move_recursive(self, direction: str, grid: StrMatrix) -> StrMatrix:
+    def move_recursive(self, direction: str, grid: Matrix[str]) -> Matrix[str]:
         output_grid = copy.deepcopy(grid)
         if direction == "^":
             lhs_north = self.lhs.north()
@@ -253,12 +241,11 @@ class LargeBox:
 class LargeWarehouse(Warehouse):
     def __init__(self, moves_file: str, warehouse_file: str) -> None:
         super().__init__(moves_file, warehouse_file)
-        self.matrix = StrMatrix(
+        self.matrix = Matrix[str](
             np.array(
                 [
                     list(
-                        line.strip()
-                        .replace("#", "##")
+                        line.replace("#", "##")
                         .replace("O", "[]")
                         .replace(".", "..")
                         .replace("@", "@.")
@@ -274,7 +261,7 @@ class LargeWarehouse(Warehouse):
             if len(self.matrix.find("[")) != len(self.matrix.find("]")):
                 msg = "Invalid array"
                 raise ValueError(msg)
-            next_robot_pos = self.move(self.robot_position, move)
+            next_robot_pos = self.robot_position + arrow_vectors[move]
             match self.matrix.get(next_robot_pos):
                 # Wall
                 case "#":

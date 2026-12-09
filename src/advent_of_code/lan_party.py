@@ -4,12 +4,10 @@ from advent_of_code.graph import Graph, Node
 
 class LanParty:
     def __init__(self, filename: str) -> None:
-        self.graph = Graph()
+        self.graph = Graph[Node]()
         for line in load_file_as_lines(filename):
-            comp_0, comp_1 = line.strip().split("-")
-            # Double up node-edges as the graph is directed
-            self.graph.add_edge(Node(comp_0), Node(comp_1), 1)
-            self.graph.add_edge(Node(comp_1), Node(comp_0), 1)
+            comp_0, comp_1 = line.split("-")
+            self.graph.add_edge_bidirectional(Node(comp_1), Node(comp_0), 1)
 
     def find_password(self) -> str:
         largest_cluster = max(self.graph.maximal_cliques(), key=len)

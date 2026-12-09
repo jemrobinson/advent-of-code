@@ -1,8 +1,8 @@
 import heapq
 from collections import deque
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from functools import lru_cache
-from typing import Any
+from typing import Any, Protocol
 
 
 class Node:
@@ -36,32 +36,53 @@ class Node:
         return f"Node({self.value})"
 
 
-class Graph:
+class GraphNode(Protocol):
+    """Anything that can be a graph node: hashable and orderable for the heap."""
+
+    def __hash__(self) -> int:
+        """Hash the node so it can be used as a dict key."""
+        ...
+
+    def __lt__(self, other: Any, /) -> bool:  # noqa: ANN401
+        """Order nodes so that heap ties can be broken."""
+        ...
+
+
+class Graph[N: GraphNode]:
     def __init__(self) -> None:
-        self.graph: dict[Node, dict[Node, float]] = {}
+        self.graph: dict[N, dict[N, float]] = {}
 
     @property
-    def nodes(self) -> Iterable[Node]:
+    def nodes(self) -> Iterable[N]:
         return self.graph.keys()
 
     @property
     def size(self) -> int:
         return sum(1 for _ in self.graph)
 
-    def add_edge(self, source: Node, target: Node, distance: float) -> None:
+    def add_edge(self, source: N, target: N, distance: float) -> None:
         if source not in self.graph:
             self.graph[source] = {}
         self.graph[source][target] = distance
 
-    def a_star(self, start: Node, target: Node) -> tuple[list[Node], float]:
-        """Implement the A* algorithm."""
+    def add_edge_bidirectional(self, source: N, target: N, distance: float) -> None:
+        self.add_edge(source, target, distance)
+        self.add_edge(target, source, distance)
+
+    def a_star(
+        self, start: N, target: N, heuristic: Callable[[N], float]
+    ) -> tuple[list[N], float]:
+        """Implement the A* algorithm.
+
+        heuristic estimates the distance from a node to target.
+        """
         # Initialise the queue of nodes to visit
         # Priority is distance-from-start + estimated-distance-to-target
         queue = [(0.0, start)]
         heapq.heapify(queue)
 
-        came_from: dict[Node, Node] = {start: start}
-        distances: dict[Node, float] = {start: 0}
+        came_from: dict[N, N] = {start: start}
+        distances: dict[N, float] = {start: 0}
 
         while queue:
             _, current = heapq.heappop(queue)
@@ -72,12 +93,12 @@ class Graph:
                 candidate_distance = distances[current] + distance
                 if node not in distances or candidate_distance < distances[node]:
                     distances[node] = candidate_distance
-                    priority = candidate_distance + target.heuristic(node)
+                    priority = candidate_distance + heuristic(node)
                     heapq.heappush(queue, (priority, node))
                     came_from[node] = current
 
         # Reconstruct the path
-        path: list[Node] = []
+        path: list[N] = []
         if target in came_from:
             current = target
             while current and current != start:
@@ -88,8 +109,8 @@ class Graph:
 
         return (path, distances.get(target, float("inf")))
 
-    def bfs(self, start: Node) -> set[Node]:
-        """Implement breadth-first search (no queue priority)."""
+    def bfs(self, start: N) -> set[N]:
+        """Return accessible nodes with breadth-first search (no queue priority)."""
         # Initialise the queue of nodes to visit
         queue = deque([start])
 
@@ -108,8 +129,8 @@ class Graph:
         return visited
 
     def bron_kerbosch(
-        self, r_nodes: set[Node], p_nodes: set[Node], x_nodes: set[Node]
-    ) -> list[set[Node]]:
+        self, r_nodes: set[N], p_nodes: set[N], x_nodes: set[N]
+    ) -> list[set[N]]:
         """Implement the Bron-Kerbosch algorithm without pivot."""
         output = []
         if not p_nodes and not x_nodes:
@@ -128,7 +149,7 @@ class Graph:
         return output
 
     @lru_cache(None)  # noqa: B019
-    def count_paths(self, start: Node, end: Node) -> int:
+    def count_paths(self, start: N, end: N) -> int:
         """Implement depth-first search to count number of paths.
 
         Note that this assumes a directed acyclic graph.
@@ -144,7 +165,7 @@ class Graph:
             n_paths += self.count_paths(node, end)
         return n_paths
 
-    def dijkstra(self, start: Node) -> dict[Node, float]:
+    def dijkstra(self, start: N) -> dict[N, float]:
         """Implement Dijkstra's algorithm."""
         distances = {node: float("inf") for node in self.graph}
         distances[start] = 0
@@ -175,9 +196,9 @@ class Graph:
         # Return the distances to each node
         return distances
 
-    def maximal_cliques(self) -> list[set[Node]]:
+    def maximal_cliques(self) -> list[set[N]]:
         """Use Bron-Kerbosch to return all maximal cliques."""
         return self.bron_kerbosch(set(), set(self.nodes), set())
 
-    def neighbours(self, node: Node) -> set[Node]:
+    def neighbours(self, node: N) -> set[N]:
         return set(self.graph[node].keys())

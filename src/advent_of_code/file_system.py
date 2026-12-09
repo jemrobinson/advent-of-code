@@ -1,4 +1,5 @@
 from itertools import groupby
+from typing import Literal
 
 from advent_of_code.data_loaders import load_file_as_string
 
@@ -46,24 +47,21 @@ class FileSystem:
 
     def compact_aggressive(self) -> list[Block]:
         disk_map = self.expand_map()
+        idx_file, idx_empty = len(disk_map) - 1, 0
         while True:
-            # Find last file and first empty
-            idx_file, last_file_block = next(
-                (len(disk_map) - idx - 1, block)
-                for idx, block in enumerate(disk_map[::-1])
-                if isinstance(block, File)
-            )
-            idx_empty, first_empty_block = next(
-                (idx, block)
-                for idx, block in enumerate(disk_map)
-                if isinstance(block, Empty)
-            )
+            # Find the index of the last file and the first empty block
+            while not isinstance(disk_map[idx_file], File):
+                idx_file -= 1
+            while not isinstance(disk_map[idx_empty], Empty):
+                idx_empty += 1
             # If the last file block is earlier than the first empty block we can terminate
             if idx_file < idx_empty:
                 break
-            # Swap blocks
-            disk_map[idx_empty] = last_file_block
-            disk_map[idx_file] = first_empty_block
+            # Swap blocks in-place to avoid creating new objects
+            disk_map[idx_empty], disk_map[idx_file] = (
+                disk_map[idx_file],
+                disk_map[idx_empty],
+            )
         return disk_map
 
     def compact_conservative(self) -> list[Block]:
@@ -71,58 +69,63 @@ class FileSystem:
         if not isinstance(disk_map[-1], File):
             raise TypeError
         file_id = disk_map[-1].id_
+
+        # Find the starting position and size of each file in the disk map
+        file_positions: dict[int, tuple[int, int]] = {}
+        for idx, block in enumerate(disk_map):
+            if isinstance(block, File):
+                start, size = file_positions.get(block.id_, (idx, 0))
+                file_positions[block.id_] = (start, size + 1)
+
+        # Find locations of all empty blocks and group them into sequences
+        empty_positions = [
+            idx for idx, block in enumerate(disk_map) if isinstance(block, Empty)
+        ]
+        empty_sequences = [
+            (len(group), group[0][1])
+            for group in [
+                list(g)
+                for _, g in groupby(enumerate(empty_positions), lambda x: x[1] - x[0])
+            ]
+        ]
+
         while file_id >= 0:
-            # Find location of last file
-            file_end, file_block = next(
-                (len(disk_map) - idx - 1, block)
-                for idx, block in enumerate(disk_map[::-1])
-                if isinstance(block, File) and block.id_ == file_id
-            )
-            file_start = file_end
-            while (
-                isinstance(disk_map[file_start - 1], File)
-                and disk_map[file_start - 1] == file_block
-            ):
-                file_start -= 1
-            file_size = file_end - file_start + 1
+            # Get starting position and size of this file
+            file_start, file_size = file_positions[file_id]
 
-            # Find location of all empty blocks and group them into sequences
-            empty_positions = [
-                idx for idx, block in enumerate(disk_map) if isinstance(block, Empty)
-            ]
-            empty_sequences = [
-                (len(group), group[0][1])
-                for group in [
-                    list(g)
-                    for _, g in groupby(
-                        enumerate(empty_positions), lambda x: x[1] - x[0]
+            # Find the first empty sequence to the left of the file position that is
+            # large enough to hold it
+            for idx, (empty_size, empty_start) in enumerate(empty_sequences):
+                if empty_start > file_start:
+                    break
+                if empty_size >= file_size:
+                    # Swap file with empty space
+                    disk_map[empty_start : empty_start + file_size] = disk_map[
+                        file_start : file_start + file_size
+                    ]
+                    disk_map[file_start : file_start + file_size] = [
+                        Empty()
+                    ] * file_size
+                    # Add the remaining empty space into the list of empty sequences.
+                    # Ignore the space at the end since no files are to the right of it
+                    empty_sequences[idx] = (
+                        empty_size - file_size,
+                        empty_start + file_size,
                     )
-                ]
-            ]
+                    break
 
-            # Move into an empty block if a large enough one exists to the left
-            try:
-                _, first_empty_start = next(
-                    sequence for sequence in empty_sequences if sequence[0] >= file_size
-                )
-                if first_empty_start > file_start:
-                    raise ValueError  # noqa: TRY301
-                # Swap file with empty space
-                disk_map[first_empty_start : first_empty_start + file_size] = disk_map[
-                    file_start : file_start + file_size
-                ]
-                disk_map[file_start : file_start + file_size] = [Empty()] * file_size
-            except (StopIteration, ValueError):
-                pass
             # Check next file
             file_id -= 1
         return disk_map
 
-    def checksum(self, strategy: str = "aggressive") -> int:
+    def checksum(self, strategy: Literal["aggressive", "conservative"]) -> int:
         if strategy == "aggressive":
             disk_map = self.compact_aggressive()
         elif strategy == "conservative":
             disk_map = self.compact_conservative()
+        else:
+            msg = f"Unknown strategy {strategy}"
+            raise ValueError(msg)
         return sum(
             [
                 (idx * block.id_)

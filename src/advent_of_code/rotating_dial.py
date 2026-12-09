@@ -4,7 +4,7 @@ from advent_of_code.data_loaders import load_file_as_lines
 class RotatingDial:
     def __init__(self, filename: str) -> None:
         self.instructions = [
-            int(line[1:].strip()) * (-1 if line.startswith("L") else 1)
+            int(line[1:]) * (-1 if line.startswith("L") else 1)
             for line in load_file_as_lines(filename)
         ]
         self.start = 50

@@ -11,7 +11,7 @@ class BatteryBankArray:
 
 class BatteryBank:
     def __init__(self, digits: str) -> None:
-        self.digits = [int(d) for d in digits.strip()]
+        self.digits = [int(d) for d in digits]
 
     def largest_joltage(self, n_batteries: int) -> int:
         joltage = 0

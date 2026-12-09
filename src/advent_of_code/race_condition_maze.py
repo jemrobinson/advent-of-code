@@ -1,58 +1,22 @@
-from typing import cast
-
 from advent_of_code.data_loaders import load_file_as_array
-from advent_of_code.graph import Graph, Node
+from advent_of_code.graph import Graph
 from advent_of_code.grid_location import GridLocation
-from advent_of_code.matrix import StrMatrix
-
-
-class RaceConditionNode(Node):
-    def __init__(self, location: GridLocation) -> None:
-        super().__init__(value=location)
-
-    def key(self) -> tuple[int, int]:
-        return self.location.as_tuple()
-
-    def __lt__(self, other: object) -> bool:
-        """Less than operator for sorting."""
-        if not isinstance(other, RaceConditionNode):
-            raise NotImplementedError
-        return self.location < other.location
-
-    @property
-    def location(self) -> GridLocation:
-        return cast("GridLocation", self.value)
-
-    def manhattan(self, other: "RaceConditionNode") -> int:
-        return self.location.manhattan(other.location)
-
-    def neighbours(self) -> list["RaceConditionNode"]:
-        return [
-            RaceConditionNode(self.location.north()),
-            RaceConditionNode(self.location.east()),
-            RaceConditionNode(self.location.south()),
-            RaceConditionNode(self.location.west()),
-        ]
+from advent_of_code.matrix import Matrix
 
 
 class RaceConditionMaze:
     def __init__(self, filename: str) -> None:
-        self.array = StrMatrix(load_file_as_array(filename))
-        self.start_node = RaceConditionNode(self.array.find("S")[0])
-        self.end_node = RaceConditionNode(self.array.find("E")[0])
+        self.array = Matrix[str](load_file_as_array(filename))
+        self.start_node = self.array.find("S")[0]
+        self.end_node = self.array.find("E")[0]
         self.graph = self.build_graph()
 
-    def build_graph(self) -> Graph:
-        graph = Graph()
+    def build_graph(self) -> Graph[GridLocation]:
+        graph = Graph[GridLocation]()
         for location in self.array.locations():
-            node = RaceConditionNode(location)
-            for neighbour in node.neighbours():
-                try:
-                    neighbour_type = self.array.get(neighbour.location)
-                except IndexError:
-                    neighbour_type = "#"
-                if neighbour_type != "#":
-                    graph.add_edge(node, neighbour, 1)
+            for neighbour in location.neighbours(cardinal_only=True):
+                if self.array.contains(neighbour) and self.array.get(neighbour) != "#":
+                    graph.add_edge(location, neighbour, 1)
         return graph
 
     def n_cheats(self, n_picoseconds_disabled: int, minimum_time_saved: int) -> int:
@@ -66,9 +30,9 @@ class RaceConditionMaze:
                         n_cheats += 1
         return n_cheats
 
-    def finite_node_distances(self) -> dict[RaceConditionNode, int]:
+    def finite_node_distances(self) -> dict[GridLocation, int]:
         return {
-            cast("RaceConditionNode", k): int(v)
+            k: int(v)
             for k, v in self.graph.dijkstra(self.start_node).items()
             if v != float("inf")
         }

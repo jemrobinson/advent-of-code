@@ -2,7 +2,7 @@ from collections import defaultdict
 
 from advent_of_code.data_loaders import load_file_as_array
 from advent_of_code.grid_location import GridLocation
-from advent_of_code.matrix import StrMatrix
+from advent_of_code.matrix import Matrix
 
 
 class TachyonBeam:
@@ -19,7 +19,7 @@ class TachyonBeam:
         """Define hash of the TachyonBeam."""
         return hash(self.location)
 
-    def move(self, grid: StrMatrix) -> list["TachyonBeam"]:
+    def move(self, grid: Matrix[str]) -> list["TachyonBeam"]:
         if grid.get(self.location.south()) == "^":
             return [
                 TachyonBeam(self.location.southeast()),
@@ -30,7 +30,7 @@ class TachyonBeam:
 
 class TachyonManifold:
     def __init__(self, filename: str) -> None:
-        self.grid = StrMatrix(load_file_as_array(filename))
+        self.grid = Matrix[str](load_file_as_array(filename))
         self.start = self.grid.find("S")[0]
         self.beams = {TachyonBeam(self.start): 1}
 
