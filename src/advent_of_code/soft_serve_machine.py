@@ -106,7 +106,7 @@ class SoftServeMachine:
                 # during the next iteration of resolve_unambiguous.
                 if first == second:
                     self.allowed[uncertain].discard(shape)
-                    queue.extend([uncertain, *uncertain.neighbours_cardinal()])
+                    queue.extend([uncertain, *uncertain.neighbours(cardinal_only=True)])
         return queue
 
     def resolve_unambiguous(self, cells: Iterable[GridLocation]) -> None:

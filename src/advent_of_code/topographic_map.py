@@ -48,6 +48,6 @@ class TopographicMap:
         target_value = self.matrix.get(start) + 1
         return [
             candidate
-            for candidate in self.matrix.neighbours(start, diagonal=False)
+            for candidate in self.matrix.neighbours(start, cardinal_only=True)
             if self.matrix.get(candidate) == target_value
         ]

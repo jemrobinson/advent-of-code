@@ -52,13 +52,14 @@ class Matrix[T: (int, str)]:
             yield GridLocation(location)
 
     def neighbours(
-        self, location: GridLocation, *, diagonal: bool
+        self, location: GridLocation, *, cardinal_only: bool
     ) -> list[GridLocation]:
         """Return the neighbours of location that are inside the matrix."""
-        candidates = (
-            location.neighbours_all() if diagonal else location.neighbours_cardinal()
-        )
-        return [neighbour for neighbour in candidates if self.contains(neighbour)]
+        return [
+            neighbour
+            for neighbour in location.neighbours(cardinal_only=cardinal_only)
+            if self.contains(neighbour)
+        ]
 
     def set(self, location: GridLocation, value: T) -> None:
         self.array[location.as_tuple()] = value

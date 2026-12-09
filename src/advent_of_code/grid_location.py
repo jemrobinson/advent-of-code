@@ -68,7 +68,10 @@ class GridLocation:
     def manhattan(self, other: "GridLocation") -> int:
         return abs(self.pos_0 - other.pos_0) + abs(self.pos_1 - other.pos_1)
 
-    def neighbours_all(self) -> list["GridLocation"]:
+    def neighbours(self, *, cardinal_only: bool) -> list["GridLocation"]:
+        """Return the 4 orthogonal neighbours, or all 8 if diagonal is True."""
+        if cardinal_only:
+            return [self.north(), self.east(), self.south(), self.west()]
         return [
             self.north(),
             self.northeast(),
@@ -78,14 +81,6 @@ class GridLocation:
             self.southwest(),
             self.west(),
             self.northwest(),
-        ]
-
-    def neighbours_cardinal(self) -> list["GridLocation"]:
-        return [
-            self.north(),
-            self.east(),
-            self.south(),
-            self.west(),
         ]
 
     def north(self) -> "GridLocation":

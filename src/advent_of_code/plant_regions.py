@@ -95,7 +95,9 @@ class GardenPlot:
                 continue
             # Otherwise add it to the region and add its neighbours to the queue
             region.locations.append(current_location)
-            location_queue += self.array.neighbours(current_location, diagonal=False)
+            location_queue += self.array.neighbours(
+                current_location, cardinal_only=True
+            )
             # Mark this location as visited
             self.array.set(current_location, ".")
         return region
