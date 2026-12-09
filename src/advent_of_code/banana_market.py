@@ -48,9 +48,11 @@ class BananaMarket:
     def best_sequence(self) -> PriceSequence:
         sequences: dict[PriceSequence, int] = defaultdict(int)
         for buyer in self.buyers:
-            for sequence in set(buyer.diff_sequences):
-                if sequence is not None:
-                    sequences[sequence] += buyer.price_at_sequence(sequence)
+            seen = set()
+            for price, sequence in zip(buyer.prices, buyer.diff_sequences):
+                if sequence is not None and sequence not in seen:
+                    seen.add(sequence)
+                    sequences[sequence] += price
         return max(sequences, key=sequences.__getitem__)
 
     def most_bananas(self) -> int:
