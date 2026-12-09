@@ -1,7 +1,6 @@
 import re
-from functools import reduce
 from itertools import combinations
-from operator import mul
+from math import prod
 from pathlib import Path
 
 import numpy as np
@@ -56,7 +55,7 @@ class RobotGrid:
 
     def safety_factor(self, n_steps: int) -> int:
         self.wait(n_steps)
-        return reduce(mul, [self.count_robots(idx) for idx in range(4)])
+        return prod(self.count_robots(idx) for idx in range(4))
 
     def draw_positions(self) -> list[str]:
         lines = []

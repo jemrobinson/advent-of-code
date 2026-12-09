@@ -1,6 +1,5 @@
 from collections.abc import Iterator
-from functools import reduce
-from operator import mul
+from math import prod
 
 from advent_of_code.data_loaders import load_file_as_lines
 from advent_of_code.disjoint_set import DisjointSet, SetElement
@@ -41,4 +40,4 @@ class JunctionBoxes:
         for box_i, box_j in self.closest_pairs[:n_connections]:
             self.box_set.union(box_i, box_j)
         circuit_sizes = [len(children) for children in self.box_set.children().values()]
-        return reduce(mul, sorted(circuit_sizes, reverse=True)[:3], 1)
+        return prod(sorted(circuit_sizes, reverse=True)[:3])

@@ -18,7 +18,7 @@ class Matrix[T: (int, str)]:
 
     @property
     def size(self) -> int:
-        return self.shape[0] * self.shape[1]
+        return self.array.size
 
     def __str__(self) -> str:
         """Define string representation of the matrix."""

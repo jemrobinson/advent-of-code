@@ -1,6 +1,6 @@
 from collections import Counter
-from functools import cached_property, reduce
-from operator import mul
+from functools import cached_property
+from math import prod
 
 from advent_of_code.data_loaders import load_file_as_lines
 
@@ -14,7 +14,7 @@ class IDCounter:
         return sorted(Counter(self.ids).items(), key=lambda x: x[1])
 
     def least_common(self, n: int) -> int:
-        return reduce(mul, [item[0] for item in self.id_counts[:n]])
+        return prod(item[0] for item in self.id_counts[:n])
 
     def most_common(self, n: int) -> int:
-        return reduce(mul, [item[0] for item in self.id_counts[-n:]])
+        return prod(item[0] for item in self.id_counts[-n:])

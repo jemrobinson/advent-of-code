@@ -1,6 +1,5 @@
-from functools import reduce
 from itertools import pairwise
-from operator import mul
+from math import prod
 
 from advent_of_code.data_loaders import load_file_as_lines
 
@@ -14,7 +13,7 @@ class WorksheetProblem:
         if self.operation == "+":
             return sum(self.numbers)
         if self.operation == "*":
-            return reduce(mul, self.numbers, 1)
+            return prod(self.numbers)
         raise ValueError
 
 
