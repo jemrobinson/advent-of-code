@@ -3,12 +3,12 @@ from operator import iadd
 
 from advent_of_code.data_loaders import load_file_as_array
 from advent_of_code.grid_location import GridLocation
-from advent_of_code.matrix import IntMatrix
+from advent_of_code.matrix import Matrix
 
 
 class TopographicMap:
     def __init__(self, filename: str, max_height: int = 9) -> None:
-        self.matrix = IntMatrix(load_file_as_array(filename).astype(int))
+        self.matrix = Matrix[int](load_file_as_array(filename).astype(int))
         self.directions = [GridLocation(t) for t in ((1, 0), (0, 1), (-1, 0), (0, -1))]
         self.max_height = max_height
 

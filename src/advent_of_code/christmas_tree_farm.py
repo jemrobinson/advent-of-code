@@ -3,14 +3,14 @@ from collections.abc import Sequence
 import numpy as np
 
 from advent_of_code.data_loaders import load_file_as_blocks
-from advent_of_code.matrix import StrMatrix
+from advent_of_code.matrix import Matrix
 from advent_of_code.utility import partition
 
 
 class Present:
     def __init__(self, block: str) -> None:
         lines = block.splitlines()[1:]
-        self.shape = StrMatrix(np.array([list(line) for line in lines]))
+        self.shape = Matrix[str](np.array([list(line) for line in lines]))
         self.n_filled = len(self.shape.find("#"))
 
 

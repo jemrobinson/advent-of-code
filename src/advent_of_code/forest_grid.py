@@ -2,12 +2,12 @@ from itertools import permutations
 
 from advent_of_code.data_loaders import load_file_as_array
 from advent_of_code.grid_location import GridLocation
-from advent_of_code.matrix import StrMatrix
+from advent_of_code.matrix import Matrix
 
 
 class ForestGrid:
     def __init__(self, filename: str) -> None:
-        self.array = StrMatrix(load_file_as_array(filename))
+        self.array = Matrix[str](load_file_as_array(filename))
         self.trees = set(self.array.find("#"))
 
     def count_squares(self, *, aligned: bool = True) -> int:

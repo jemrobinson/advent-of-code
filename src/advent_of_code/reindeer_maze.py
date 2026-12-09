@@ -7,7 +7,7 @@ from advent_of_code.grid_location import (
     GridVector,
     grid_vectors,
 )
-from advent_of_code.matrix import StrMatrix
+from advent_of_code.matrix import Matrix
 
 
 class MazeNode(Node):
@@ -55,7 +55,7 @@ class MazeNode(Node):
 
 class ReindeerMaze:
     def __init__(self, filename: str) -> None:
-        self.array = StrMatrix(load_file_as_array(filename))
+        self.array = Matrix[str](load_file_as_array(filename))
         self.directions = grid_vectors.values()
         self.start = self.array.find("S")[0]
         self.start_node = MazeNode(self.start, grid_vectors["east"])

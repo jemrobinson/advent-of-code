@@ -7,7 +7,7 @@ import numpy as np
 from advent_of_code.data_loaders import load_file_as_array
 from advent_of_code.disjoint_set import DisjointSet
 from advent_of_code.grid_location import GridLocation
-from advent_of_code.matrix import StrMatrix
+from advent_of_code.matrix import Matrix
 
 
 class SoftServeMachine:
@@ -42,7 +42,7 @@ class SoftServeMachine:
     }
 
     def __init__(self, filename: str) -> None:
-        self.board = StrMatrix(
+        self.board = Matrix[str](
             np.pad(load_file_as_array(filename), 1, constant_values="#")
         )
         self.allowed = {
