@@ -84,7 +84,7 @@ class NumericKeypad(Keypad):
 
 class KeypadSolver:
     def __init__(self, filename: str, num_directional: int) -> None:
-        self.codes = [line.strip() for line in load_file_as_lines(filename)]
+        self.codes = load_file_as_lines(filename)
         self.keypads: list[Keypad] = [NumericKeypad()]
         for _ in range(num_directional):
             self.keypads.append(DirectionalKeypad())

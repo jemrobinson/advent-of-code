@@ -42,7 +42,7 @@ class Buyer:
 class BananaMarket:
     def __init__(self, filename: str, n_secrets: int = 2000) -> None:
         self.buyers = [
-            Buyer(int(line.strip()), n_secrets) for line in load_file_as_lines(filename)
+            Buyer(int(line), n_secrets) for line in load_file_as_lines(filename)
         ]
 
     def best_sequence(self) -> PriceSequence:

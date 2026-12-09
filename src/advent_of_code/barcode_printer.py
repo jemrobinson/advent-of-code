@@ -3,7 +3,7 @@ from advent_of_code.data_loaders import load_file_as_lines
 
 class BarcodePrinter:
     def __init__(self, filename: str) -> None:
-        self.barcodes = [line.strip() for line in load_file_as_lines(filename)]
+        self.barcodes = load_file_as_lines(filename)
         self.colours = ["r", "o", "y", "g", "b", "v"]
 
     def number_of_instructions(self, *, ignore_newlines: bool = False) -> int:

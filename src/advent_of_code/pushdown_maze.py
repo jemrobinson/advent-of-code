@@ -32,8 +32,7 @@ class PushdownNode(Node):
 class PushdownMaze:
     def __init__(self, filename: str, coordinate_max: int) -> None:
         self.blocks = [
-            GridLocation(line.strip().split(","))
-            for line in load_file_as_lines(filename)
+            GridLocation(line.split(",")) for line in load_file_as_lines(filename)
         ]
         self.size = coordinate_max
         self.start_node = PushdownNode(GridLocation((0, 0)))

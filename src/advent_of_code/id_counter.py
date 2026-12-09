@@ -7,7 +7,7 @@ from advent_of_code.data_loaders import load_file_as_lines
 
 class IDCounter:
     def __init__(self, filename: str) -> None:
-        self.ids = [int(line.strip()) for line in load_file_as_lines(filename)]
+        self.ids = [int(line) for line in load_file_as_lines(filename)]
 
     @cached_property
     def id_counts(self) -> list[tuple[int, int]]:

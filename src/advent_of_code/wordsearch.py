@@ -6,7 +6,7 @@ class WordSearchSimple:
     def __init__(self, filename: str) -> None:
         lines = load_file_as_lines(filename)
         size = len(lines)
-        self.rows = [line.strip() for line in lines]
+        self.rows = lines
         self.columns = ["".join([line[idx] for line in lines]) for idx in range(size)]
         self.diags_nwse = []
         self.diags_swne = []

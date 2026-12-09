@@ -15,7 +15,7 @@ class IndicatorLightMachine:
             for group in config.split(" ")[1:-1]
         )
         self.joltages = tuple(
-            int(d) for d in config.strip().split(" ")[-1][1:-1].split(",")
+            int(d) for d in config.rsplit(" ", maxsplit=1)[-1][1:-1].split(",")
         )
 
     def fewest_presses_joltages(self) -> int:

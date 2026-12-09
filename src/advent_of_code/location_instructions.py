@@ -11,8 +11,7 @@ class LocationInstructions:
     def __init__(self, filename: str) -> None:
         self.locations: dict[str, tuple[int, int]] = {}
         self.queue: deque[list[str]] = deque(
-            line.strip().replace(",", " ").split()
-            for line in load_file_as_lines(filename)
+            line.replace(",", " ").split() for line in load_file_as_lines(filename)
         )
 
     def coordinates(

@@ -257,8 +257,7 @@ class LargeWarehouse(Warehouse):
             np.array(
                 [
                     list(
-                        line.strip()
-                        .replace("#", "##")
+                        line.replace("#", "##")
                         .replace("O", "[]")
                         .replace(".", "..")
                         .replace("@", "@.")
