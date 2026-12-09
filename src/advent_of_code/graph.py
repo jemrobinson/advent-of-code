@@ -1,8 +1,8 @@
 import heapq
 from collections import deque
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from functools import lru_cache
-from typing import Any
+from typing import Any, Protocol
 
 
 class Node:
@@ -36,7 +36,19 @@ class Node:
         return f"Node({self.value})"
 
 
-class Graph[N: Node]:
+class GraphNode(Protocol):
+    """Anything that can be a graph node: hashable and orderable for the heap."""
+
+    def __hash__(self) -> int:
+        """Hash the node so it can be used as a dict key."""
+        ...
+
+    def __lt__(self, other: Any, /) -> bool:  # noqa: ANN401
+        """Order nodes so that heap ties can be broken."""
+        ...
+
+
+class Graph[N: GraphNode]:
     def __init__(self) -> None:
         self.graph: dict[N, dict[N, float]] = {}
 
@@ -57,8 +69,13 @@ class Graph[N: Node]:
         self.add_edge(source, target, distance)
         self.add_edge(target, source, distance)
 
-    def a_star(self, start: N, target: N) -> tuple[list[N], float]:
-        """Implement the A* algorithm."""
+    def a_star(
+        self, start: N, target: N, heuristic: Callable[[N], float]
+    ) -> tuple[list[N], float]:
+        """Implement the A* algorithm.
+
+        heuristic estimates the distance from a node to target.
+        """
         # Initialise the queue of nodes to visit
         # Priority is distance-from-start + estimated-distance-to-target
         queue = [(0.0, start)]
@@ -76,7 +93,7 @@ class Graph[N: Node]:
                 candidate_distance = distances[current] + distance
                 if node not in distances or candidate_distance < distances[node]:
                     distances[node] = candidate_distance
-                    priority = candidate_distance + target.heuristic(node)
+                    priority = candidate_distance + heuristic(node)
                     heapq.heappush(queue, (priority, node))
                     came_from[node] = current
 

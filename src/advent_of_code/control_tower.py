@@ -1,21 +1,18 @@
 from advent_of_code.data_loaders import load_file_as_lines
-from advent_of_code.graph import Graph, Node
+from advent_of_code.graph import Graph
 
 
 class ControlTower:
     def __init__(self, filename: str) -> None:
-        self.graph = Graph[Node]()
+        self.graph = Graph[int]()
         for line in load_file_as_lines(filename):
             first, others = line.split("-")
             for second in others.split(","):
-                self.graph.add_edge_bidirectional(
-                    Node(int(first)), Node(int(second)), 1
-                )
-        self.distance_cache: dict[tuple[Node, Node], int] = {}
-        self.known_positions: dict[Node, tuple[int, int]] = {}
-        self.nodes_by_value = {int(node.value): node for node in self.graph.nodes}
+                self.graph.add_edge_bidirectional(int(first), int(second), 1)
+        self.distance_cache: dict[tuple[int, int], int] = {}
+        self.known_positions: dict[int, tuple[int, int]] = {}
 
-    def distance(self, node_1: Node, node_2: Node) -> int:
+    def distance(self, node_1: int, node_2: int) -> int:
         if (node_1, node_2) not in self.distance_cache:
             for node, distance in self.graph.dijkstra(node_1).items():
                 self.distance_cache[(node_1, node)] = int(distance)
@@ -29,20 +26,18 @@ class ControlTower:
         node_2: tuple[int, int],
         node_3: tuple[int, int],
     ) -> tuple[int, int]:
-        n_target = self.nodes_by_value[node_id]
-        n_1, n_2, n_3 = [self.nodes_by_value[value] for value in range(1, 4)]
-        self.known_positions[n_1] = node_1
-        self.known_positions[n_2] = node_2
-        self.known_positions[n_3] = node_3
+        self.known_positions[1] = node_1
+        self.known_positions[2] = node_2
+        self.known_positions[3] = node_3
         while True:
             self.update_positions()
-            if n_target in self.known_positions:
-                return self.known_positions[n_target]
+            if node_id in self.known_positions:
+                return self.known_positions[node_id]
 
     def grid_centre(self) -> int:
         return min(
             self.graph.nodes, key=lambda node: max(self.graph.dijkstra(node).values())
-        ).value
+        )
 
     def update_positions(self) -> None:
         for known in list(self.known_positions.keys()):
