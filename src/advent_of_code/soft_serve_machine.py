@@ -1,9 +1,11 @@
 from collections import deque
+from collections.abc import Iterable
 from typing import ClassVar
 
 import numpy as np
 
 from advent_of_code.data_loaders import load_file_as_array
+from advent_of_code.disjoint_set import DisjointSet
 from advent_of_code.grid_location import GridLocation
 from advent_of_code.matrix import StrMatrix
 
@@ -47,6 +49,7 @@ class SoftServeMachine:
             location: self.allowed_values(self.board.get(location))
             for location in self.board.locations()
         }
+        self.traces = [loc for loc, shapes in self.allowed.items() if shapes != {0}]
 
     def allowed_values(self, char: str) -> set[int]:
         if char in self.SHAPES:
@@ -58,8 +61,56 @@ class SoftServeMachine:
         msg = f"Unknown character {char} in board"
         raise ValueError(msg)
 
-    def printing_time(self) -> int:
-        queue = deque(cell for cell in self.board.locations())
+    def board_cost(self) -> int:
+        cost = 0
+        for cell in self.board.locations():
+            if len(self.allowed[cell]) == 1:
+                shape_value = next(iter(self.allowed[cell]))
+                if shape_value in self.COSTS:
+                    y, x = cell.pos_0 - 1, cell.pos_1 - 1
+                    cost += self.COSTS[shape_value] * (1 + 1000 * x + y)
+        return cost
+
+    def printing_time_unambiguous(self) -> int:
+        self.resolve_unambiguous(self.board.locations())
+        return self.board_cost()
+
+    def printing_time_full(self) -> int:
+        self.resolve_unambiguous(self.board.locations())
+        while queue := self.reject_loops():
+            self.resolve_unambiguous(queue)
+        if any(len(shapes) != 1 for shapes in self.allowed.values()):
+            msg = "Could not deduce the shape of every trace"
+            raise ValueError(msg)
+        return self.board_cost()
+
+    def reject_loops(self) -> list[GridLocation]:
+        # Identify connected segments of traces
+        segments = DisjointSet(self.traces)
+        for uncertain in self.traces:
+            for direction, offset in self.DIRECTIONS.items():
+                if all(shape & direction for shape in self.allowed[uncertain]):
+                    segments.union(uncertain, uncertain + GridLocation(offset))
+        queue: list[GridLocation] = []
+        # Iterate over traces that have more than one possible shape
+        for uncertain in [cell for cell in self.traces if len(self.allowed[cell]) > 1]:
+            for shape in list(self.allowed[uncertain]):
+                # Find the two segments this shape would connect the cell to
+                first, second = (
+                    segments.find(uncertain + GridLocation(offset))
+                    for direction, offset in self.DIRECTIONS.items()
+                    if shape & direction
+                )
+                # If the connection joins the same segment then it is invalid. We ignore
+                # the case where the loop is the entire trace, since this will be found
+                # during the next iteration of resolve_unambiguous.
+                if first == second:
+                    self.allowed[uncertain].discard(shape)
+                    queue.extend([uncertain, *uncertain.neighbours_cardinal()])
+        return queue
+
+    def resolve_unambiguous(self, cells: Iterable[GridLocation]) -> None:
+        queue = deque(cells)
         # Iterate over cells until no more changes are made
         while queue:
             cell = queue.popleft()
@@ -87,12 +138,3 @@ class SoftServeMachine:
                     raise ValueError(msg)
                 self.allowed[cell] = compatible
                 queue.extend(neighbours)
-        # Calculate the total cost of the board
-        cost = 0
-        for cell in self.board.locations():
-            if len(self.allowed[cell]) == 1:
-                shape_value = next(iter(self.allowed[cell]))
-                if shape_value in self.COSTS:
-                    y, x = cell.pos_0 - 1, cell.pos_1 - 1
-                    cost += self.COSTS[shape_value] * (1 + 1000 * x + y)
-        return cost
