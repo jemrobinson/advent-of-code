@@ -1,4 +1,3 @@
-from abc import abstractmethod
 from collections.abc import Sequence
 
 
@@ -10,6 +9,8 @@ class GridLocation:
     - Increasing pos_0 moves south
     - Increasing pos_1 moves east
     """
+
+    __slots__ = ("pos_0", "pos_1")  # reserve memory for the two attributes
 
     def __init__(self, location: Sequence[float | int | str]) -> None:
         self.pos_0 = int(location[0])
@@ -23,7 +24,7 @@ class GridLocation:
         """Equality operator for comparing two GridLocations."""
         if not isinstance(other, GridLocation):
             return False
-        return self.as_tuple() == other.as_tuple()
+        return self.pos_0 == other.pos_0 and self.pos_1 == other.pos_1
 
     def __lt__(self, other: object) -> bool:
         """Less than operator for sorting."""
@@ -35,7 +36,7 @@ class GridLocation:
 
     def __hash__(self) -> int:
         """Define hash of the location."""
-        return hash(self.as_tuple())
+        return hash((self.pos_0, self.pos_1))
 
     def __mul__(self, other: object) -> "GridLocation":
         """Multiply the location by an integer scalar."""
@@ -88,92 +89,47 @@ class GridLocation:
         ]
 
     def north(self) -> "GridLocation":
-        return self + GridVectorNorth()
+        return self + NORTH
 
     def northeast(self) -> "GridLocation":
-        return self + GridLocation((-1, 1))
+        return self + NORTH + EAST
 
     def east(self) -> "GridLocation":
-        return self + GridVectorEast()
+        return self + EAST
 
     def southeast(self) -> "GridLocation":
-        return self + GridLocation((1, 1))
+        return self + SOUTH + EAST
 
     def south(self) -> "GridLocation":
-        return self + GridVectorSouth()
+        return self + SOUTH
 
     def southwest(self) -> "GridLocation":
-        return self + GridLocation((1, -1))
+        return self + SOUTH + WEST
 
     def west(self) -> "GridLocation":
-        return self + GridVectorWest()
+        return self + WEST
 
     def northwest(self) -> "GridLocation":
-        return self + GridLocation((-1, -1))
+        return self + NORTH + WEST
 
 
 class GridVector(GridLocation):
-    @abstractmethod
-    def clockwise_90(self) -> "GridVector": ...
-
-    @abstractmethod
-    def anticlockwise_90(self) -> "GridVector": ...
-
-
-class GridVectorNorth(GridVector):
-    def __init__(self) -> None:
-        super().__init__((-1, 0))
+    __slots__ = ()
 
     def clockwise_90(self) -> "GridVector":
-        return GridVectorEast()
+        return _CLOCKWISE[self]
 
     def anticlockwise_90(self) -> "GridVector":
-        return GridVectorWest()
+        return _ANTICLOCKWISE[self]
 
 
-class GridVectorEast(GridVector):
-    def __init__(self) -> None:
-        super().__init__((0, 1))
+NORTH = GridVector((-1, 0))
+EAST = GridVector((0, 1))
+SOUTH = GridVector((1, 0))
+WEST = GridVector((0, -1))
 
-    def clockwise_90(self) -> "GridVector":
-        return GridVectorSouth()
+_CLOCKWISE = {NORTH: EAST, EAST: SOUTH, SOUTH: WEST, WEST: NORTH}
+_ANTICLOCKWISE = {v: k for k, v in _CLOCKWISE.items()}
 
-    def anticlockwise_90(self) -> "GridVector":
-        return GridVectorNorth()
-
-
-class GridVectorSouth(GridVector):
-    def __init__(self) -> None:
-        super().__init__((1, 0))
-
-    def clockwise_90(self) -> "GridVector":
-        return GridVectorWest()
-
-    def anticlockwise_90(self) -> "GridVector":
-        return GridVectorEast()
-
-
-class GridVectorWest(GridVector):
-    def __init__(self) -> None:
-        super().__init__((0, -1))
-
-    def clockwise_90(self) -> "GridVector":
-        return GridVectorNorth()
-
-    def anticlockwise_90(self) -> "GridVector":
-        return GridVectorSouth()
-
-
-arrow_vectors = {
-    "^": GridVectorNorth(),
-    ">": GridVectorEast(),
-    "v": GridVectorSouth(),
-    "<": GridVectorWest(),
-}
-
-grid_vectors = {
-    "north": GridVectorNorth(),
-    "east": GridVectorEast(),
-    "south": GridVectorSouth(),
-    "west": GridVectorWest(),
-}
+arrow_vectors = {"^": NORTH, ">": EAST, "v": SOUTH, "<": WEST}
+grid_vectors = {"north": NORTH, "east": EAST, "south": SOUTH, "west": WEST}

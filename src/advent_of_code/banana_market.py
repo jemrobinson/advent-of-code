@@ -49,7 +49,7 @@ class BananaMarket:
         sequences: dict[PriceSequence, int] = defaultdict(int)
         for buyer in self.buyers:
             seen = set()
-            for price, sequence in zip(buyer.prices, buyer.diff_sequences):
+            for price, sequence in zip(buyer.prices, buyer.diff_sequences, strict=True):
                 if sequence is not None and sequence not in seen:
                     seen.add(sequence)
                     sequences[sequence] += price
