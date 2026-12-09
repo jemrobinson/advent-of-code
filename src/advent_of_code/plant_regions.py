@@ -84,7 +84,6 @@ class GardenPlot:
     def __init__(self, filename: str) -> None:
         self.array = Matrix[str](load_file_as_array(filename))
         self.plant_types = [str(char) for char in np.unique(self.array.array)]
-        self.directions = [GridLocation(t) for t in ((1, 0), (0, 1), (-1, 0), (0, -1))]
 
     def build_region(self, location: GridLocation) -> Region:
         region = Region(self.array.get(location))
@@ -96,7 +95,7 @@ class GardenPlot:
                 continue
             # Otherwise add it to the region and add its neighbours to the queue
             region.locations.append(current_location)
-            location_queue += self.get_neighbours(current_location)
+            location_queue += self.array.neighbours(current_location, diagonal=False)
             # Mark this location as visited
             self.array.set(current_location, ".")
         return region
@@ -106,13 +105,6 @@ class GardenPlot:
             self.build_region(location)
             for location in self.array.locations()
             if self.array.get(location) in self.plant_types
-        ]
-
-    def get_neighbours(self, location: GridLocation) -> list[GridLocation]:
-        return [
-            loc
-            for loc in [location + direction for direction in self.directions]
-            if self.array.contains(loc)
         ]
 
     def price(self) -> int:

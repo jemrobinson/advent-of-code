@@ -38,7 +38,7 @@ class LabMaze:
         self.visited.add(self.guard.state)
         # If the next position is invalid we are leaving the map
         next_position = self.guard.next_position()
-        if not next_position.in_bounds(*self.matrix.bounds()):
+        if not self.matrix.contains(next_position):
             return True
         # Otherwise update the map
         match self.matrix.get(next_position):

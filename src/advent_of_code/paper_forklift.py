@@ -10,8 +10,7 @@ class PaperForklift:
     def is_accessible(self, location: GridLocation, max_adjacent: int) -> bool:
         adjacent_paper = [
             self.grid.get(neighbour) == "@"
-            for neighbour in location.neighbours_all()
-            if self.grid.contains(neighbour)
+            for neighbour in self.grid.neighbours(location, diagonal=True)
         ]
         return sum(adjacent_paper) < max_adjacent
 

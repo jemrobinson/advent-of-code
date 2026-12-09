@@ -51,5 +51,14 @@ class Matrix[T: (int, str)]:
         for location in np.ndindex(self.array.shape):
             yield GridLocation(location)
 
+    def neighbours(
+        self, location: GridLocation, *, diagonal: bool
+    ) -> list[GridLocation]:
+        """Return the neighbours of location that are inside the matrix."""
+        candidates = (
+            location.neighbours_all() if diagonal else location.neighbours_cardinal()
+        )
+        return [neighbour for neighbour in candidates if self.contains(neighbour)]
+
     def set(self, location: GridLocation, value: T) -> None:
         self.array[location.as_tuple()] = value
