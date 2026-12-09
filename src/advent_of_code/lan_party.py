@@ -4,7 +4,7 @@ from advent_of_code.graph import Graph, Node
 
 class LanParty:
     def __init__(self, filename: str) -> None:
-        self.graph = Graph()
+        self.graph = Graph[Node]()
         for line in load_file_as_lines(filename):
             comp_0, comp_1 = line.strip().split("-")
             self.graph.add_edge_bidirectional(Node(comp_1), Node(comp_0), 1)

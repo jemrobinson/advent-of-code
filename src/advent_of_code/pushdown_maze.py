@@ -42,8 +42,8 @@ class PushdownMaze:
         self.start_node = PushdownNode(GridLocation((0, 0)))
         self.end_node = PushdownNode(GridLocation((coordinate_max, coordinate_max)))
 
-    def build_graph(self, n_blocks: int) -> Graph:
-        graph = Graph()
+    def build_graph(self, n_blocks: int) -> Graph[PushdownNode]:
+        graph = Graph[PushdownNode]()
         blocks = self.blocks[:n_blocks]
         for iy in range(self.size + 1):
             for ix in range(self.size + 1):

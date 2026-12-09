@@ -42,8 +42,8 @@ class RaceConditionMaze:
         self.end_node = RaceConditionNode(self.array.find("E")[0])
         self.graph = self.build_graph()
 
-    def build_graph(self) -> Graph:
-        graph = Graph()
+    def build_graph(self) -> Graph[RaceConditionNode]:
+        graph = Graph[RaceConditionNode]()
         for location in self.array.locations():
             node = RaceConditionNode(location)
             for neighbour in node.neighbours():
@@ -68,7 +68,7 @@ class RaceConditionMaze:
 
     def finite_node_distances(self) -> dict[RaceConditionNode, int]:
         return {
-            cast("RaceConditionNode", k): int(v)
+            k: int(v)
             for k, v in self.graph.dijkstra(self.start_node).items()
             if v != float("inf")
         }

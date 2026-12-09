@@ -4,7 +4,7 @@ from advent_of_code.graph import Graph, Node
 
 class ControlTower:
     def __init__(self, filename: str) -> None:
-        self.graph = Graph()
+        self.graph = Graph[Node]()
         for line in load_file_as_lines(filename):
             first, others = line.strip().split("-")
             for second in others.split(","):
