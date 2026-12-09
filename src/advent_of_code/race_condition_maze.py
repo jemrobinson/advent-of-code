@@ -47,11 +47,10 @@ class RaceConditionMaze:
         for location in self.array.locations():
             node = RaceConditionNode(location)
             for neighbour in node.neighbours():
-                try:
-                    neighbour_type = self.array.get(neighbour.location)
-                except IndexError:
-                    neighbour_type = "#"
-                if neighbour_type != "#":
+                if (
+                    self.array.contains(neighbour.location)
+                    and self.array.get(neighbour.location) != "#"
+                ):
                     graph.add_edge(node, neighbour, 1)
         return graph
 
