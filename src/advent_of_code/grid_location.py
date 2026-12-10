@@ -118,6 +118,7 @@ class GridVector(GridLocation):
         return _ANTICLOCKWISE[self]
 
 
+# Directions
 NORTH = GridVector((-1, 0))
 EAST = GridVector((0, 1))
 SOUTH = GridVector((1, 0))
@@ -127,4 +128,5 @@ _CLOCKWISE = {NORTH: EAST, EAST: SOUTH, SOUTH: WEST, WEST: NORTH}
 _ANTICLOCKWISE = {v: k for k, v in _CLOCKWISE.items()}
 
 arrow_vectors = {"^": NORTH, ">": EAST, "v": SOUTH, "<": WEST}
+direction_vectors = {"U": NORTH, "R": EAST, "D": SOUTH, "L": WEST}
 grid_vectors = {"north": NORTH, "east": EAST, "south": SOUTH, "west": WEST}

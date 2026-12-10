@@ -11,7 +11,8 @@ def part_one() -> int:
 
 @timed_solution(year=2026, day=10, part=2)
 def part_two() -> int:
-    return 0
+    mazes = CrystalMaze("2026/day-10.txt")
+    return mazes.minimum_broadcast_instructions()
 
 
 if __name__ == "__main__":
