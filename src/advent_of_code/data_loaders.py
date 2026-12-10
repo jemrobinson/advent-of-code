@@ -11,8 +11,7 @@ def load_csv_as_df(filename: str, delimiter: str = ";") -> pd.DataFrame:
 
 
 def load_file_as_array(filename: str) -> npt.NDArray[np.str_]:
-    lines = load_file_as_lines(filename)
-    return np.array([list(line) for line in lines])
+    return load_lines_as_array(load_file_as_lines(filename))
 
 
 def load_file_as_blocks(filename: str) -> list[str]:
@@ -32,3 +31,7 @@ def load_file_as_string(filename: str) -> str:
     input_path = pathlib.Path("data") / filename
     with input_path.open() as f_input:
         return f_input.read().replace("\n", "")
+
+
+def load_lines_as_array(lines: list[str]) -> npt.NDArray[np.str_]:
+    return np.array([list(line) for line in lines])

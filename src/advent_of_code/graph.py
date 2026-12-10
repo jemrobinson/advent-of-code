@@ -60,6 +60,10 @@ class Graph[N: GraphNode]:
     def size(self) -> int:
         return sum(1 for _ in self.graph)
 
+    def __getitem__(self, node: N) -> dict[N, float]:
+        """Return the edges for a node."""
+        return self.graph[node]
+
     def add_edge(self, source: N, target: N, distance: float) -> None:
         if source not in self.graph:
             self.graph[source] = {}
@@ -74,7 +78,14 @@ class Graph[N: GraphNode]:
     ) -> tuple[list[N], float]:
         """Implement the A* algorithm.
 
-        heuristic estimates the distance from a node to target.
+        Args:
+            start: The starting node.
+            target: The target node.
+            heuristic: A function that takes a node and returns an estimate of the distance to the target
+
+        Returns:
+            A tuple of (list of nodes from start to target, total distance).
+
         """
         # Initialise the queue of nodes to visit
         # Priority is distance-from-start + estimated-distance-to-target
@@ -89,7 +100,7 @@ class Graph[N: GraphNode]:
             if current == target:
                 break
 
-            for node, distance in self.graph[current].items():
+            for node, distance in self[current].items():
                 candidate_distance = distances[current] + distance
                 if node not in distances or candidate_distance < distances[node]:
                     distances[node] = candidate_distance
@@ -123,7 +134,7 @@ class Graph[N: GraphNode]:
             if current_node in visited:
                 continue
             visited.add(current_node)
-            queue += list(self.graph[current_node].keys())
+            queue += list(self[current_node].keys())
 
         # Return set of accessible nodes
         return visited
@@ -159,7 +170,7 @@ class Graph[N: GraphNode]:
         if start not in self.graph:
             return 0
         # Otherwise recursively check each outgoing edge
-        for node in self.graph[start]:
+        for node in self[start]:
             if node == end:
                 return 1
             n_paths += self.count_paths(node, end)
@@ -184,7 +195,7 @@ class Graph[N: GraphNode]:
                 continue
             visited.add(current_node)
 
-            for node, distance in self.graph[current_node].items():
+            for node, distance in self[current_node].items():
                 candidate_distance = current_distance + distance
                 # If this is the shortest distance to this node then
                 # - store the distance
@@ -201,4 +212,18 @@ class Graph[N: GraphNode]:
         return self.bron_kerbosch(set(), set(self.nodes), set())
 
     def neighbours(self, node: N) -> set[N]:
-        return set(self.graph[node].keys())
+        return set(self[node].keys())
+
+
+class LazyGraph[N: GraphNode](Graph):
+    """A graph that builds nodes and edges on demand."""
+
+    def __init__(self, builder: Callable[[N], dict[N, float]]) -> None:
+        super().__init__()
+        self.builder = builder
+
+    def __getitem__(self, node: N) -> dict[N, float]:
+        """Return the edges for a node, building them if necessary."""
+        if node not in self.graph:
+            self.graph[node] = self.builder(node)
+        return self.graph[node]
