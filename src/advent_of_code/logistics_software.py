@@ -1,3 +1,4 @@
+from collections import Counter
 from dataclasses import dataclass
 from functools import reduce
 from itertools import batched
@@ -128,14 +129,21 @@ class LogisticsSoftware:
             # means that input intervals cannot overlap unless the corresponding output
             # intervals do as well. When merging we can just check for adjacency.
             backwards = instruction.backwards(intervals)
-            # Get unique interval edges by taking the symmetric difference of the set of
-            # starting points and ending points
-            unique_edges = {i.start for i in backwards} ^ {i.end + 1 for i in backwards}
-            # Convert unique edges back into intervals by sorting and pairing them
-            intervals = [
-                Interval(edge_pair[0], edge_pair[1] - 1)
-                for edge_pair in batched(sorted(unique_edges), 2)
+            # Keep the edges in the mostly-sorted order of the backwards intervals
+            edges = [edge for itvl in backwards for edge in (itvl.start, itvl.end + 1)]
+            # Counter allows us to drop duplicates while maintaining order
+            unique_edges = [
+                edge for edge, count in Counter(edges).items() if count == 1
             ]
+            # Only create new intervals if merges are necessary
+            intervals = (
+                backwards
+                if len(unique_edges) == len(edges)
+                else [
+                    Interval(edge_pair[0], edge_pair[1] - 1)
+                    for edge_pair in batched(sorted(unique_edges), 2)
+                ]
+            )
         return sum(interval.end - interval.start + 1 for interval in intervals)
 
     def find_location(self, item: int) -> int:
