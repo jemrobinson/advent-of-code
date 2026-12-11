@@ -11,7 +11,8 @@ def part_one() -> int:
 
 @timed_solution(year=2026, day=11, part=2)
 def part_two() -> int:
-    return 0
+    software = LogisticsSoftware("2026/day-11.txt")
+    return software.count_locations_backwards(2026)
 
 
 if __name__ == "__main__":
