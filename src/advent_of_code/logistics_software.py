@@ -1,11 +1,12 @@
 from dataclasses import dataclass
 from functools import reduce
+from itertools import batched
 from typing import Self
 
 from advent_of_code.data_loaders import load_file_as_lines
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, order=True)
 class Interval:
     start: int
     end: int
@@ -119,15 +120,22 @@ class LogisticsSoftware:
     def count_locations_backwards(self, target: int) -> int:
         intervals = [Interval(target, target)]
         for instruction in reversed(self.instructions):
+            # When going backwards, each output interval gives at most two input
+            # intervals, from the inputs that ran the operation and the inputs that did
+            # not. Since the operations are linear, they map continuous intervals to
+            # continuous intervals. Because each input number always produces the same
+            # output number, different output numbers cannot share an input number. This
+            # means that input intervals cannot overlap unless the corresponding output
+            # intervals do as well. When merging we can just check for adjacency.
             backwards = instruction.backwards(intervals)
-            # Merge overlapping intervals
-            intervals = []
-            for interval in sorted(backwards, key=lambda intv: intv.start):
-                if intervals and interval.start <= intervals[-1].end + 1:
-                    last = intervals.pop()
-                    intervals.append(Interval(last.start, max(last.end, interval.end)))
-                else:
-                    intervals.append(interval)
+            # Get unique interval edges by taking the symmetric difference of the set of
+            # starting points and ending points
+            unique_edges = {i.start for i in backwards} ^ {i.end + 1 for i in backwards}
+            # Convert unique edges back into intervals by sorting and pairing them
+            intervals = [
+                Interval(edge_pair[0], edge_pair[1] - 1)
+                for edge_pair in batched(sorted(unique_edges), 2)
+            ]
         return sum(interval.end - interval.start + 1 for interval in intervals)
 
     def find_location(self, item: int) -> int:
