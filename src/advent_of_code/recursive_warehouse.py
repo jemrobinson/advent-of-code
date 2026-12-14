@@ -60,12 +60,12 @@ class RoomTemplate:
     ) -> dict[tuple[DoorPosition, DoorPosition], int]:
         """Shortest distances between each pair of doors, given the graph node of each door."""
         distances = {}
-        for door_i, start in doors.items():
-            dist = graph.dijkstra(start)
-            for door_j, end in doors.items():
+        for door_i, start_node in doors.items():
+            dist = graph.dijkstra(start_node)
+            for door_j, end_node in doors.items():
                 # Two doors can share a node (a corner cell), giving a distance of 0
-                if door_i != door_j and dist.get(end, float("inf")) < float("inf"):
-                    distances[(door_i, door_j)] = int(dist[end])
+                if door_i != door_j and dist[end_node] < float("inf"):
+                    distances[(door_i, door_j)] = int(dist[end_node])
         return distances
 
     @staticmethod
@@ -95,7 +95,7 @@ class RoomTemplate:
                     ChildRoomDoor(location, *door_j),
                     distance,
                 )
-            # Add a single step to each neighbouring child with a facing door at the same offset
+            # Connect to each neighbouring child with a facing door at the same offset
             for neighbour_location in template.neighbours(location, cardinal_only=True):
                 this_side, opposite_side = MATCHED_SIDES[
                     (neighbour_location - location).as_tuple()
@@ -109,7 +109,7 @@ class RoomTemplate:
                             1,
                         )
             # If this child is on the edge of the parent, then its external doors become
-            # doors of the parent
+            # doors of the parent with the same side and appropriate offset.
             edge_index = dict(self.door_positions(location, max_idx))
             for side, offset in this_room.doors:
                 if side in edge_index:
@@ -118,30 +118,14 @@ class RoomTemplate:
                     ] = ChildRoomDoor(location, side, offset)
 
         # Shortest paths between external doors
-        distances = self.door_distances(graph, external_door_nodes)
-        return RoomSummary(distances=distances, size=(max_idx + 1) * child_size)
-
-    def summarise_mundane(self) -> RoomSummary:
-        return self.expand(
-            self.mundane,
-            {
-                ".": RoomSummary(
-                    {
-                        ((a, 0), (b, 0)): 0
-                        for a, b in product("NESW", repeat=2)
-                        if a != b
-                    },
-                    size=1,
-                ),
-                "#": RoomSummary({}, size=1),
-            },
+        return RoomSummary(
+            distances=self.door_distances(graph, external_door_nodes),
+            size=(max_idx + 1) * child_size,
         )
 
 
 class RecursiveWarehouse:
     def __init__(self, filename: str) -> None:
-        self.templates: dict[str, list[str]] = {}
-        self.mundane: dict[str, list[str]] = {}
         self.blueprints = {
             room_details[0].strip().split('"')[1]: RoomTemplate(
                 template=room_details[1].split(),
