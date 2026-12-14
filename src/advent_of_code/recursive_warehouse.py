@@ -1,5 +1,6 @@
 from dataclasses import dataclass
-from itertools import batched
+from itertools import batched, product
+from typing import ClassVar
 
 from advent_of_code.data_loaders import load_file_as_blocks, load_lines_as_array
 from advent_of_code.graph import Graph, GraphNode
@@ -19,7 +20,7 @@ MATCHED_SIDES = {
 
 
 @dataclass(frozen=True, order=True)
-class ChildRoom:
+class ChildRoomDoor:
     # Grid location within a parent room
     location: GridLocation
     # Which side of the child room the door is on: N, E, S or W
@@ -41,6 +42,14 @@ class RoomSummary:
 
 
 class RoomTemplate:
+    base_rooms: ClassVar[dict[str, RoomSummary]] = {
+        ".": RoomSummary(
+            {((a, 0), (b, 0)): 0 for a, b in product("NESW", repeat=2) if a != b},
+            size=1,
+        ),
+        "#": RoomSummary({}, size=1),
+    }
+
     def __init__(self, template: list[str], mundane: list[str]) -> None:
         self.template = Matrix[str](load_lines_as_array(template))
         self.mundane = Matrix[str](load_lines_as_array(mundane))
@@ -69,67 +78,64 @@ class RoomTemplate:
             (side, c if side in "NS" else r) for side, edge in on_edge.items() if edge
         ]
 
-    def expand(self, children: dict[str, RoomSummary]) -> RoomSummary:
-        """Level k+1: combine the level-k summaries following self.template."""
-        graph = Graph[ChildRoom]()
-        external_door_nodes: dict[DoorPosition, ChildRoom] = {}
-        max_idx = self.template.shape[0] - 1
+    def expand(
+        self, template: Matrix[str], children: dict[str, RoomSummary]
+    ) -> RoomSummary:
+        """Expand a room template given a dictionary of child summaries."""
+        graph = Graph[ChildRoomDoor]()
+        external_door_nodes: dict[DoorPosition, ChildRoomDoor] = {}
+        max_idx = template.shape[0] - 1
         child_size = next(iter(children.values())).size
-        for location in self.template.locations():
-            this_room = children[self.template.get(location)]
+        for location in template.locations():
+            this_room = children[template.get(location)]
             # Add paths inside this child
             for (door_i, door_j), distance in this_room.distances.items():
                 graph.add_edge(
-                    ChildRoom(location, *door_i), ChildRoom(location, *door_j), distance
+                    ChildRoomDoor(location, *door_i),
+                    ChildRoomDoor(location, *door_j),
+                    distance,
                 )
             # Add a single step to each neighbouring child with a facing door at the same offset
-            for neighbour_location in self.template.neighbours(
-                location, cardinal_only=True
-            ):
+            for neighbour_location in template.neighbours(location, cardinal_only=True):
                 this_side, opposite_side = MATCHED_SIDES[
                     (neighbour_location - location).as_tuple()
                 ]
-                other_doors = children[self.template.get(neighbour_location)].doors
+                other_doors = children[template.get(neighbour_location)].doors
                 for side, offset in this_room.doors:
                     if side == this_side and (opposite_side, offset) in other_doors:
                         graph.add_edge(
-                            ChildRoom(location, side, offset),
-                            ChildRoom(neighbour_location, opposite_side, offset),
+                            ChildRoomDoor(location, side, offset),
+                            ChildRoomDoor(neighbour_location, opposite_side, offset),
                             1,
                         )
             # If this child is on the edge of the parent, then its external doors become
             # doors of the parent
-            for edge_side, child_index in self.door_positions(location, max_idx):
-                for side, offset in this_room.doors:
-                    if side == edge_side:
-                        external_door_nodes[
-                            (side, child_index * child_size + offset)
-                        ] = ChildRoom(location, side, offset)
+            edge_index = dict(self.door_positions(location, max_idx))
+            for side, offset in this_room.doors:
+                if side in edge_index:
+                    external_door_nodes[
+                        (side, edge_index[side] * child_size + offset)
+                    ] = ChildRoomDoor(location, side, offset)
 
         # Shortest paths between external doors
         distances = self.door_distances(graph, external_door_nodes)
         return RoomSummary(distances=distances, size=(max_idx + 1) * child_size)
 
     def summarise_mundane(self) -> RoomSummary:
-        graph = Graph[GridLocation]()
-        for location in self.mundane.locations():
-            if self.mundane.get(location) == "#":
-                continue
-            for neighbour in self.mundane.neighbours(location, cardinal_only=True):
-                if self.mundane.get(neighbour) != "#":
-                    graph.add_edge_bidirectional(location, neighbour, 1)
-
-        # Find doors: an open boundary cell is one door per edge it touches
-        side_length = self.mundane.shape[0]
-        external_door_nodes: dict[DoorPosition, GridLocation] = {
-            position: location
-            for location in graph.nodes
-            for position in self.door_positions(location, side_length - 1)
-        }
-
-        # Shortest paths between external doors
-        distances = self.door_distances(graph, external_door_nodes)
-        return RoomSummary(distances=distances, size=side_length)
+        return self.expand(
+            self.mundane,
+            {
+                ".": RoomSummary(
+                    {
+                        ((a, 0), (b, 0)): 0
+                        for a, b in product("NESW", repeat=2)
+                        if a != b
+                    },
+                    size=1,
+                ),
+                "#": RoomSummary({}, size=1),
+            },
+        )
 
 
 class RecursiveWarehouse:
@@ -144,16 +150,20 @@ class RecursiveWarehouse:
             for room_details in batched(load_file_as_blocks(filename), 3)
         }
 
-    def deploy(self, n_expansions: int) -> dict[str, RoomSummary]:
+    def deploy_recursive(self, n_expansions: int) -> dict[str, RoomSummary]:
         rooms = {
-            name: room.summarise_mundane() for name, room in self.blueprints.items()
+            name: room.expand(room.mundane, room.base_rooms)
+            for name, room in self.blueprints.items()
         }
         for _ in range(n_expansions + 1):
-            rooms = {name: room.expand(rooms) for name, room in self.blueprints.items()}
+            rooms = {
+                name: room.expand(room.template, rooms)
+                for name, room in self.blueprints.items()
+            }
         return rooms
 
     def fewest_steps(self, n_expansions: int, start: str = "T") -> int:
-        rooms = self.deploy(n_expansions)
+        rooms = self.deploy_recursive(n_expansions)
         layout = rooms[start]
         # Shortest path from any W door to any E door
         return min(
