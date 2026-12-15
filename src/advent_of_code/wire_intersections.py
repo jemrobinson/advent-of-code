@@ -8,10 +8,6 @@ class WireIntersections:
         self.wire_2 = wires[1].split(",")
 
     @staticmethod
-    def manhattan(point: tuple[int, int]) -> int:
-        return abs(point[0]) + abs(point[1])
-
-    @staticmethod
     def traverse_path(
         start: tuple[int, int], commands: list[str]
     ) -> list[tuple[int, int]]:
@@ -21,17 +17,14 @@ class WireIntersections:
             distance = int(command[1:])
             for _ in range(distance):
                 x, y = path[-1]
-                if direction == "R":
-                    path.append((x + 1, y))
-                elif direction == "L":
-                    path.append((x - 1, y))
-                elif direction == "U":
-                    path.append((x, y + 1))
-                elif direction == "D":
-                    path.append((x, y - 1))
-                else:
-                    msg = f"Did not recognise direction '{direction}'"
-                    raise ValueError(msg)
+                path.append(
+                    {
+                        "R": (x + 1, y),
+                        "L": (x - 1, y),
+                        "U": (x, y + 1),
+                        "D": (x, y - 1),
+                    }[direction]
+                )
         return path
 
     def get_intersections(self) -> list[tuple[int, int]]:
@@ -41,7 +34,7 @@ class WireIntersections:
 
     def path_to_closest_intersection(self) -> int:
         intersections = self.get_intersections()
-        distances = [self.manhattan(point) for point in intersections]
+        distances = [(abs(point[0]) + abs(point[1])) for point in intersections]
         return min(distances)
 
     def path_to_shortest_intersection(self) -> int:
