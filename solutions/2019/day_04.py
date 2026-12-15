@@ -9,5 +9,12 @@ def part_one() -> int:
     return validator.n_adjacent_increasing()
 
 
+@timed_solution(year=2019, day=4, part=2)
+def part_two() -> int:
+    validator = PasswordValidator("2019/day-4.txt")
+    return validator.n_adjacent_increasing_with_pair()
+
+
 if __name__ == "__main__":
     part_one()
+    part_two()

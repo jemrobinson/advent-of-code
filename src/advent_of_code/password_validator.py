@@ -21,9 +21,17 @@ class PasswordValidator:
     def has_increasing_digits(candidate: str) -> bool:
         return all(i <= j for i, j in pairwise(candidate))
 
-    def is_adjacent_increasing(self, candidate: str) -> bool:
-        return self.has_adjacent_digits(candidate) and self.has_increasing_digits(
+    @staticmethod
+    def is_adjacent_increasing(candidate: str) -> bool:
+        return PasswordValidator.has_adjacent_digits(
             candidate
+        ) and PasswordValidator.has_increasing_digits(candidate)
+
+    @staticmethod
+    def is_adjacent_increasing_with_pair(candidate: str) -> bool:
+        return PasswordValidator.has_increasing_digits(candidate) and any(
+            candidate.count(digit) == 2  # noqa: PLR2004
+            for digit in set(candidate)
         )
 
     def n_adjacent_increasing(self) -> int:
@@ -31,4 +39,11 @@ class PasswordValidator:
             1
             for candidate in range(self.pwd_min, self.pwd_max + 1)
             if self.is_adjacent_increasing(str(candidate))
+        )
+
+    def n_adjacent_increasing_with_pair(self) -> int:
+        return sum(
+            1
+            for candidate in range(self.pwd_min, self.pwd_max + 1)
+            if self.is_adjacent_increasing_with_pair(str(candidate))
         )
