@@ -105,10 +105,12 @@ known-first-party = ["advent_of_code"]
 [tool.taskipy.tasks]
 format = "ruff format && ruff check --fix && ty check"
 test = "coverage run -m pytest ./test/ && coverage report"
+test2019 = "coverage run -m pytest ./test/2019/ && coverage report"
 test2024 = "coverage run -m pytest ./test/2024/ && coverage report"
 test2025 = "coverage run -m pytest ./test/2025/ && coverage report"
 test2026 = "coverage run -m pytest ./test/2026/ && coverage report"
-solve = "task solve2024 && task solve2025 && task solve2026"
+solve = "task solve2019 && task solve2024 && task solve2025 && task solve2026"
+solve2019 = "for SOLUTION in $(ls ./solutions/2019/day_*.py); do python $SOLUTION; done"
 solve2024 = "for SOLUTION in $(ls ./solutions/2024/day_*.py); do python $SOLUTION; done"
 solve2025 = "for SOLUTION in $(ls ./solutions/2025/day_*.py); do python $SOLUTION; done"
 solve2026 = "for SOLUTION in $(ls ./solutions/2026/day_*.py); do python $SOLUTION; done"
