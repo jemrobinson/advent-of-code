@@ -1,20 +1,13 @@
-#! /usr/bin/env python
+#! /usr/bin/env python3
+from advent_of_code.aoc_solution import timed_solution
+from advent_of_code.password_validator import PasswordValidator
 
-# Load problem set
-with open("data/2019/day-4.txt", "r") as f_input:
-    pwd_min, pwd_max = map(int, f_input.readline().strip().split("-")[:2])
 
-s_candidates = []
-for candidate in range(pwd_min, pwd_max + 1):
-    s_candidate = str(candidate)
-    if not any([i == j for i, j in zip(s_candidate[:-1], s_candidate[1:])]):
-        continue
-    if not all([i <= j for i, j in zip(s_candidate[:-1], s_candidate[1:])]):
-        continue
-    s_candidates.append(s_candidate)
-print("Part01: {}".format(len(s_candidates)))
+@timed_solution(year=2019, day=4, part=1)
+def part_one() -> int:
+    validator = PasswordValidator("2019/day-4.txt")
+    return validator.n_adjacent_increasing()
 
-s_candidates = ["112233", '123444', '111122']
-for s_candidate in s_candidates:
-    print(s_candidate)
 
+if __name__ == "__main__":
+    part_one()
