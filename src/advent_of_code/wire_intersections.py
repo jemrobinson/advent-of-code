@@ -1,44 +1,36 @@
 from advent_of_code.data_loaders import load_file_as_lines
 
+DIRECTIONS = {"R": (1, 0), "L": (-1, 0), "U": (0, 1), "D": (0, -1)}
+
 
 class WireIntersections:
     def __init__(self, filename: str) -> None:
-        wires = load_file_as_lines(filename)
-        self.wire_1 = wires[0].split(",")
-        self.wire_2 = wires[1].split(",")
+        wire_1, wire_2 = (line.split(",") for line in load_file_as_lines(filename)[:2])
+        self.path_1 = self.traverse_path((0, 0), wire_1)
+        self.path_2 = self.traverse_path((0, 0), wire_2)
+
+    @property
+    def intersections(self) -> list[tuple[int, int]]:
+        return list(set(self.path_1.keys()) & set(self.path_2.keys()))
 
     @staticmethod
     def traverse_path(
         start: tuple[int, int], commands: list[str]
-    ) -> list[tuple[int, int]]:
-        path = [start]
+    ) -> dict[tuple[int, int], int]:
+        visited: dict[tuple[int, int], int] = {}
+        x, y, steps = start[0], start[1], 0
         for command in commands:
-            direction = command[0]
-            distance = int(command[1:])
-            for _ in range(distance):
-                x, y = path[-1]
-                path.append(
-                    {
-                        "R": (x + 1, y),
-                        "L": (x - 1, y),
-                        "U": (x, y + 1),
-                        "D": (x, y - 1),
-                    }[direction]
-                )
-        return path
-
-    def get_intersections(self) -> list[tuple[int, int]]:
-        path_1 = self.traverse_path((0, 0), self.wire_1)
-        path_2 = self.traverse_path((0, 0), self.wire_2)
-        return list(set(path_1[1:]) & set(path_2[1:]))
+            dx, dy = DIRECTIONS[command[0]]
+            for _ in range(int(command[1:])):
+                x, y, steps = x + dx, y + dy, steps + 1
+                if (x, y) not in visited:
+                    visited[(x, y)] = steps
+        return visited
 
     def path_to_closest_intersection(self) -> int:
-        intersections = self.get_intersections()
-        distances = [(abs(point[0]) + abs(point[1])) for point in intersections]
-        return min(distances)
+        return min((abs(x) + abs(y)) for x, y in self.intersections)
 
     def path_to_shortest_intersection(self) -> int:
-        intersections = self.get_intersections()
-        path_1 = self.traverse_path((0, 0), self.wire_1)
-        path_2 = self.traverse_path((0, 0), self.wire_2)
-        return min([path_1.index(p) + path_2.index(p) for p in intersections])
+        return min(
+            (self.path_1[point] + self.path_2[point]) for point in self.intersections
+        )
